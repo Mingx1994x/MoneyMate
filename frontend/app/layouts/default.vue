@@ -76,9 +76,6 @@ async function resetAll() {
           {{ n.label }}
         </NuxtLink>
       </nav>
-      <div class="px-4 pt-5">
-        <AppButton block @click="quick.open()">＋ 記一筆</AppButton>
-      </div>
       <div class="mt-auto border-t-[3px] border-forest-line px-5 py-4 text-sm text-on-dark">
         <p class="truncate font-black">{{ displayName }}</p>
         <p class="truncate text-xs text-on-dark-soft">{{ me?.email }}</p>
