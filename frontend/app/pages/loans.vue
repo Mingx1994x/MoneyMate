@@ -47,13 +47,16 @@ async function remove(l: Loan) {
     </PageHeader>
 
     <div class="mb-5 grid gap-3 sm:grid-cols-2">
-      <div class="card p-4">
-        <p class="text-sm text-slate-500">還款中的未償餘額合計</p>
-        <p class="num mt-1 text-2xl font-bold">{{ summary.data.value?.loans ? formatMoney(summary.data.value.loans.outstandingTotal) : '…' }}</p>
+      <div class="card p-5">
+        <p class="text-sm font-bold text-ink-soft">還款中的未償餘額合計</p>
+        <p class="mt-1 font-pixel text-4xl leading-tight">{{ summary.data.value?.loans ? formatMoney(summary.data.value.loans.outstandingTotal) : '…' }}</p>
       </div>
-      <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
-        <p class="font-semibold">還款不會自動扣未償餘額</p>
-        <p class="mt-1">每月還款請用「快速記帳」記成「貸款還款」支出；貸款餘額請每月手動更新一次。</p>
+      <div class="card card-dark flex items-center gap-4 p-5 text-sm">
+        <PixelIcon name="hourglass" :size="28" />
+        <div>
+          <p class="font-black">還款不會自動扣未償餘額</p>
+          <p class="mt-1 text-on-dark-soft">每月還款請用「快速記帳」記成「貸款還款」支出；貸款餘額請每月手動更新一次。</p>
+        </div>
       </div>
     </div>
 
@@ -72,7 +75,7 @@ async function remove(l: Loan) {
           <div class="flex items-start justify-between gap-3">
             <div>
               <div class="flex items-center gap-1.5">
-                <h2 class="font-semibold text-slate-900">{{ l.name }}</h2>
+                <h2 class="text-lg font-black text-slate-900">{{ l.name }}</h2>
                 <AppBadge :tone="l.status === 'active' ? 'blue' : 'gray'">{{ l.status === 'active' ? '還款中' : '已結清' }}</AppBadge>
               </div>
               <p class="text-xs text-slate-500">{{ LOAN_TYPE_LABEL[l.loanType] }}{{ l.interestRate !== null ? ` · 年利率 ${l.interestRate}%` : '' }}{{ l.note ? ` · ${l.note}` : '' }}</p>
@@ -83,21 +86,21 @@ async function remove(l: Loan) {
             </div>
           </div>
 
-          <p class="mt-3 text-xs text-slate-500">未償餘額</p>
+          <p class="mt-3 text-xs font-bold text-ink-soft">未償餘額</p>
           <!-- 已結清的餘額不算進任何金額，顯示「已結清」；編輯表單才顯示資料庫裡的真實餘額（D-E-003） -->
-          <p v-if="l.status === 'closed'" class="text-2xl font-bold text-slate-500">已結清</p>
-          <p v-else class="num text-2xl font-bold">{{ formatMoney(l.outstandingBalance) }}</p>
+          <p v-if="l.status === 'closed'" class="text-2xl font-black text-slate-500">已結清</p>
+          <p v-else class="font-pixel text-4xl leading-tight">{{ formatMoney(l.outstandingBalance) }}</p>
 
           <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
-            <div><dt class="text-xs text-slate-500">每月還款</dt><dd class="num font-semibold">{{ formatMoney(l.monthlyPayment) }}</dd></div>
-            <div><dt class="text-xs text-slate-500">繳款日</dt><dd class="font-semibold">每月 {{ l.paymentDay }} 號</dd></div>
-            <div><dt class="text-xs text-slate-500">結清日</dt><dd class="num font-semibold">{{ formatDate(l.endDate) }}</dd></div>
+            <div class="border-2 border-dash px-2.5 py-1.5"><dt class="text-xs text-slate-500">每月還款</dt><dd class="font-pixel text-xl leading-tight">{{ formatMoney(l.monthlyPayment) }}</dd></div>
+            <div class="border-2 border-dash px-2.5 py-1.5"><dt class="text-xs text-slate-500">繳款日</dt><dd class="font-black">每月 {{ l.paymentDay }} 號</dd></div>
+            <div class="border-2 border-dash px-2.5 py-1.5"><dt class="text-xs text-slate-500">結清日</dt><dd class="font-pixel text-xl leading-tight">{{ formatDate(l.endDate) }}</dd></div>
           </dl>
 
           <div
             v-if="l.status === 'active'"
-            class="mt-4 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm"
-            :class="staleDays(l) > 45 ? 'bg-amber-50 text-amber-900' : 'bg-slate-50 text-slate-600'"
+            class="mt-4 flex items-center justify-between gap-2 border-2 px-3 py-2 text-sm"
+            :class="staleDays(l) > 45 ? 'border-coin-deep bg-coin-soft text-amber-900' : 'border-dash bg-slate-50 text-slate-600'"
           >
             <span>
               餘額最後更新：{{ staleDays(l) === 0 ? '今天' : `${staleDays(l)} 天前` }}

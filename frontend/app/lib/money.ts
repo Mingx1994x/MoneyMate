@@ -32,12 +32,23 @@ export function formatMoney(v: string | number | null | undefined, opts: { signe
   return body
 }
 
+/** 不加 NT$ 的金額：1,234 ／ -500（像素大數字旁邊另外放小的 NT$ 時用） */
+export function formatAmount(v: string | number | null | undefined): string {
+  return formatMoney(v).replace('NT$', '')
+}
+
 /** 簡短格式：12,000,000 → 1,200 萬 */
 export function formatWan(v: string | number): string {
   const n = toCents(v) / 100
   if (Math.abs(n) >= 10000 && n % 10000 === 0) return `${(n / 10000).toLocaleString('en-US')} 萬`
   if (Math.abs(n) >= 10000) return `${(n / 10000).toLocaleString('en-US', { maximumFractionDigits: 1 })} 萬`
   return n.toLocaleString('en-US')
+}
+
+/** formatWan 拆成數字和單位：數字用像素字、「萬」用中文字型時用（1,200 萬 → { num: '1,200', unit: '萬' }） */
+export function splitWan(v: string | number): { num: string; unit: string } {
+  const s = formatWan(v)
+  return s.endsWith(' 萬') ? { num: s.slice(0, -2), unit: '萬' } : { num: s, unit: '' }
 }
 
 /** 輸入框 → API 字串（"1234" → "1234.00"） */
