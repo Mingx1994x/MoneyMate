@@ -1,6 +1,7 @@
 <script setup lang="ts">
-/** 共用版型（A 負責，這是暫時版本）：桌面左側欄、手機底部導覽、右下角「＋」快速記帳 */
+/** 共用版型（A 負責，像素風設計稿）：桌面左側深綠側欄、手機頂部列與底部導覽、右下角「＋」快速記帳 */
 import { isSimulatingFailure, mockServer, setSimulateFailure } from '~/mock/client'
+import type { PixelIconName } from '~/utils/pixel-sprites'
 
 const route = useRoute()
 const { displayName, me, logout } = useAuth()
@@ -11,13 +12,13 @@ const toast = useToast()
 const config = useRuntimeConfig()
 const isMock = config.public.apiMode === 'mock'
 
-const NAV = [
-  { to: '/', label: '總覽', icon: '🏠' },
-  { to: '/transactions', label: '交易', icon: '🧾' },
-  { to: '/bills', label: '帳單', icon: '📅' },
-  { to: '/accounts', label: '帳戶', icon: '🏦' },
-  { to: '/loans', label: '貸款', icon: '📄' },
-  { to: '/goal', label: '目標', icon: '🎯' },
+const NAV: { to: string; label: string; icon: PixelIconName }[] = [
+  { to: '/', label: '總覽', icon: 'home' },
+  { to: '/transactions', label: '交易', icon: 'swap' },
+  { to: '/bills', label: '帳單', icon: 'receipt' },
+  { to: '/accounts', label: '帳戶', icon: 'wallet' },
+  { to: '/loans', label: '貸款', icon: 'bank' },
+  { to: '/goal', label: '目標', icon: 'flag' },
 ]
 const MOBILE_NAV = NAV.filter((n) => n.to !== '/goal' && n.to !== '/loans')
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
@@ -48,82 +49,92 @@ async function resetAll() {
 </script>
 
 <template>
-  <div class="min-h-screen pb-24 md:pb-0">
+  <div class="min-h-screen pb-32 md:pb-0">
     <!-- Demo 提示 -->
-    <div v-if="isMock" class="bg-slate-900 px-4 py-1.5 text-center text-xs text-slate-200 md:pl-60">
+    <div v-if="isMock" class="bg-forest-deep px-4 py-1.5 text-center text-xs text-on-dark md:pl-[280px]">
       Demo 版：還沒連後端，資料只存在<strong>你自己的瀏覽器</strong>裡。
-      <button class="ml-1 underline" @click="toolsOpen = true">Demo 工具</button>
+      <button class="ml-1 text-coin underline" @click="toolsOpen = true">Demo 工具</button>
     </div>
 
     <!-- 桌面側欄 -->
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-slate-200 bg-white md:flex">
-      <NuxtLink to="/" class="flex items-center gap-2 px-5 py-5">
-        <AppLogo :size="32" />
-        <span class="text-lg font-bold text-slate-900">Money Mate</span>
+    <aside class="notch fixed top-4 bottom-4 left-4 z-30 hidden w-[248px] flex-col border-[3px] border-forest-deep bg-forest shadow-[inset_0_0_0_3px_var(--color-forest-line)] md:flex">
+      <NuxtLink to="/" class="flex flex-col items-center gap-3 px-5 pt-7 pb-6 text-on-dark">
+        <PixelIcon name="coin" :size="56" />
+        <span class="font-logo text-lg font-bold tracking-[0.2em] uppercase">MoneyMate</span>
       </NuxtLink>
-      <nav class="flex flex-col gap-1 px-3">
+      <nav class="flex flex-col gap-1.5 px-4">
         <NuxtLink
           v-for="n in NAV"
           :key="n.to"
           :to="n.to"
-          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition"
-          :class="isActive(n.to) ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-slate-100'"
+          class="flex items-center gap-3 border-[3px] px-3 py-2 text-[15px] font-black transition"
+          :class="isActive(n.to) ? 'border-forest-deep bg-sprout text-forest-deep' : 'border-transparent text-on-dark hover:bg-forest-line/50'"
+          :aria-current="isActive(n.to) ? 'page' : undefined"
         >
-          <span class="text-base">{{ n.icon }}</span>{{ n.label }}
+          <span v-if="isActive(n.to)" class="-mr-1 text-[10px]" aria-hidden="true">▶</span>
+          <PixelIcon :name="n.icon" :size="24" :accent="isActive(n.to) ? '#fffdf6' : '#f2c230'" />
+          {{ n.label }}
         </NuxtLink>
       </nav>
-      <div class="px-3 pt-4">
+      <div class="px-4 pt-5">
         <AppButton block @click="quick.open()">＋ 記一筆</AppButton>
       </div>
-      <div class="mt-auto border-t border-slate-200 p-4 text-sm">
-        <p class="truncate font-semibold text-slate-800">{{ displayName }}</p>
-        <p class="truncate text-xs text-slate-500">{{ me?.email }}</p>
-        <div class="mt-2 flex gap-3 text-xs">
-          <button v-if="isMock" class="text-slate-500 hover:text-slate-800" @click="toolsOpen = true">Demo 工具</button>
-          <button class="text-slate-500 hover:text-slate-800" @click="logout">登出</button>
+      <div class="mt-auto border-t-[3px] border-forest-line px-5 py-4 text-sm text-on-dark">
+        <p class="truncate font-black">{{ displayName }}</p>
+        <p class="truncate text-xs text-on-dark-soft">{{ me?.email }}</p>
+        <div class="mt-2 flex gap-3 text-xs font-bold">
+          <button v-if="isMock" class="text-on-dark-soft hover:text-on-dark" @click="toolsOpen = true">Demo 工具</button>
+          <button class="text-on-dark-soft hover:text-on-dark" @click="logout">登出</button>
         </div>
       </div>
     </aside>
 
     <!-- 手機頂部 -->
-    <header class="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden">
-      <NuxtLink to="/" class="flex items-center gap-2">
-        <AppLogo :size="28" />
-        <span class="font-bold">Money Mate</span>
+    <header class="sticky top-0 z-30 flex items-center justify-between border-b-[3px] border-forest-deep bg-parchment/95 px-4 py-2.5 backdrop-blur md:hidden">
+      <NuxtLink to="/" class="text-ink">
+        <AppLogo :size="28" wordmark class="text-[15px] uppercase" />
       </NuxtLink>
       <div class="flex items-center gap-1">
-        <NuxtLink to="/loans" class="rounded-lg px-2 py-1 text-sm font-semibold" :class="isActive('/loans') ? 'text-brand-700' : 'text-slate-600'">貸款</NuxtLink>
-        <NuxtLink to="/goal" class="rounded-lg px-2 py-1 text-sm font-semibold" :class="isActive('/goal') ? 'text-brand-700' : 'text-slate-600'">目標</NuxtLink>
-        <button class="rounded-lg px-2 py-1 text-sm text-slate-500" aria-label="選單" @click="toolsOpen = true">⋯</button>
+        <NuxtLink to="/loans" class="px-2 py-1 text-sm font-black" :class="isActive('/loans') ? 'text-moss underline underline-offset-4' : 'text-ink-soft'">貸款</NuxtLink>
+        <NuxtLink to="/goal" class="px-2 py-1 text-sm font-black" :class="isActive('/goal') ? 'text-moss underline underline-offset-4' : 'text-ink-soft'">目標</NuxtLink>
+        <button class="px-2 py-1 text-ink-soft" aria-label="選單" @click="toolsOpen = true"><PixelIcon name="more" :size="22" /></button>
       </div>
     </header>
 
-    <main class="md:pl-56">
-      <div class="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-8">
+    <main class="relative md:pl-[280px]">
+      <!-- 背景漂浮的像素道具（裝飾） -->
+      <div class="pointer-events-none absolute top-4 right-[24%] hidden gap-10 opacity-60 lg:flex" aria-hidden="true">
+        <PixelIcon name="gemSky" :size="56" class="animate-float" />
+        <PixelIcon name="sparkle" :size="21" class="mt-12 animate-float [animation-delay:-3s]" />
+        <PixelIcon name="coin" :size="36" class="animate-float [animation-delay:-6s]" />
+      </div>
+      <div class="relative mx-auto max-w-6xl px-4 py-6 md:px-6 md:pt-8 md:pb-28">
         <slot />
       </div>
     </main>
 
     <!-- 手機底部導覽 -->
-    <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-1 border-t-4 border-forest-deep bg-forest px-2.5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] md:hidden">
       <NuxtLink
         v-for="n in MOBILE_NAV"
         :key="n.to"
         :to="n.to"
-        class="flex flex-col items-center gap-0.5 py-2 text-xs font-semibold"
-        :class="isActive(n.to) ? 'text-brand-700' : 'text-slate-500'"
+        class="flex flex-col items-center gap-1 border-[3px] py-1.5 text-xs font-black"
+        :class="isActive(n.to) ? 'border-forest-deep bg-sprout text-forest-deep' : 'border-transparent text-on-dark'"
+        :aria-current="isActive(n.to) ? 'page' : undefined"
       >
-        <span class="text-lg leading-none">{{ n.icon }}</span>{{ n.label }}
+        <PixelIcon :name="n.icon" :size="24" :accent="isActive(n.to) ? '#fffdf6' : '#f2c230'" />{{ n.label }}
       </NuxtLink>
     </nav>
 
     <!-- 右下角「＋」快速記帳 -->
     <button
-      class="fixed right-5 bottom-20 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-3xl text-white shadow-lg shadow-brand-700/30 transition hover:bg-brand-800 active:scale-95 md:right-8 md:bottom-8"
+      class="notch fixed right-4 bottom-28 z-40 flex h-16 w-16 flex-col items-center justify-center gap-1 border-[3px] border-forest-deep bg-sprout text-forest-deep shadow-[inset_0_-5px_0_var(--color-moss)] transition hover:bg-sprout-hi active:translate-y-px md:right-8 md:bottom-8 md:h-20 md:w-20"
       aria-label="快速記帳"
       @click="quick.open()"
     >
-      ＋
+      <PixelIcon name="plus" :size="21" />
+      <span class="text-[11px] leading-none font-black" aria-hidden="true">記一筆</span>
     </button>
 
     <QuickAdd />
@@ -131,15 +142,15 @@ async function resetAll() {
     <!-- Demo 工具／手機選單 -->
     <AppModal v-model:open="toolsOpen" title="選單">
       <div class="space-y-3 text-sm">
-        <div class="rounded-xl bg-slate-50 p-3">
-          <p class="font-semibold">{{ displayName }}</p>
+        <div class="border-[3px] border-dash bg-slate-50 p-3">
+          <p class="font-black">{{ displayName }}</p>
           <p class="text-xs text-slate-500">{{ me?.email }}</p>
         </div>
         <template v-if="isMock">
-          <p class="pt-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">Demo 工具（只在 Demo 版出現）</p>
-          <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 p-3">
+          <p class="pt-2 text-xs font-black tracking-wide text-slate-400 uppercase">Demo 工具（只在 Demo 版出現）</p>
+          <label class="flex cursor-pointer items-center justify-between border-[3px] border-dash p-3">
             <span>
-              <span class="font-semibold">模擬儲存失敗</span>
+              <span class="font-black">模擬儲存失敗</span>
               <span class="block text-xs text-slate-500">測試「儲存失敗時顯示錯誤、不假裝成功」（PRD §8）</span>
             </span>
             <input type="checkbox" class="h-5 w-5 accent-brand-700" :checked="failing" @change="toggleFail">
