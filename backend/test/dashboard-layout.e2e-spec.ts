@@ -154,7 +154,7 @@ describe('Dashboard 自選顯示區塊 GET／PUT /dashboard/layout（e2e）', ()
       expect(res.body).toEqual({ hiddenBlocks: ['loans'] });
     });
 
-    it('報表 5 個全部隱藏 → 400 DASHBOARD_REPORT_REQUIRED，設定不變', async () => {
+    it('報表 6 個全部隱藏 → 400 DASHBOARD_REPORT_REQUIRED，設定不變', async () => {
       await put({ hiddenBlocks: ['loans'] }).expect(200);
       const res = await put({
         hiddenBlocks: ['today-bills', ...DASHBOARD_REPORT_BLOCKS],
@@ -173,7 +173,7 @@ describe('Dashboard 自選顯示區塊 GET／PUT /dashboard/layout（e2e）', ()
       expect(await stored()).toEqual(['loans']);
     });
 
-    it('報表 5 個各重複一次 → 仍是 400 DASHBOARD_REPORT_REQUIRED', async () => {
+    it('報表 6 個各重複一次 → 仍是 400 DASHBOARD_REPORT_REQUIRED', async () => {
       const res = await put({
         hiddenBlocks: [...DASHBOARD_REPORT_BLOCKS, ...DASHBOARD_REPORT_BLOCKS],
       }).expect(400);

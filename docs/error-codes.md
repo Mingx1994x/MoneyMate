@@ -96,7 +96,7 @@
 
 | 代碼                        | HTTP | 訊息                 | 何時發生                                                                                                                        | details.field  | 測試位置                            |
 | --------------------------- | ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------- |
-| `DASHBOARD_REPORT_REQUIRED` | 400  | 報表至少要留一個區塊 | `PUT /dashboard/layout` 的 `hiddenBlocks` 去重後包含全部 5 個報表區塊（`monthly-summary`、`net-worth`、`upcoming-bills`、`loans`、`trend`，D-A-008） | `hiddenBlocks` | `test/dashboard-layout.e2e-spec.ts` |
+| `DASHBOARD_REPORT_REQUIRED` | 400  | 報表至少要留一個區塊 | `PUT /dashboard/layout` 的 `hiddenBlocks` 去重後包含全部 6 個報表區塊（`monthly-summary`、`accounts-total`、`net-worth`、`upcoming-bills`、`loans`、`trend`，D-A-008） | `hiddenBlocks` | `test/dashboard-layout.e2e-spec.ts` |
 
 ## bills（E）
 

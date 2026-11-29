@@ -16,7 +16,7 @@ export class UpdateDashboardLayoutDto {
     isArray: true,
     maxItems: MAX_HIDDEN_BLOCKS_INPUT,
     description:
-      '要隱藏的區塊代碼，整份取代；[] 代表全部顯示。順序不影響結果、重複的代碼會去重。報表區塊（monthly-summary、net-worth、upcoming-bills、loans、trend）全部隱藏時回 DASHBOARD_REPORT_REQUIRED',
+      '要隱藏的區塊代碼，整份取代；[] 代表全部顯示。順序不影響結果、重複的代碼會去重。報表區塊（monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend）全部隱藏時回 DASHBOARD_REPORT_REQUIRED',
     example: ['loans', 'trend'],
   })
   @IsArray()
