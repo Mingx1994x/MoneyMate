@@ -4,7 +4,7 @@ import { PrismaService } from '../src/prisma/index.js';
 import { createTestApp } from './utils/create-test-app.js';
 
 /**
- * 資料庫約束（migration 20261027034404_init 手動加的 CHECK、部分唯一索引，以及複合外鍵）。
+ * 資料庫約束（migration 20261027034404_init、20261129000000_custom_categories 手動加的 CHECK、部分唯一索引，以及複合外鍵）。
  * 這些規則是 service 檢查之外的最後一道防線，所以直接用 SQL 寫入，不經過 API。
  * 規則清單見 docs/data-dictionary.md「手動加在 migration 的規則」；改規則時要同步改這裡。
  */
@@ -225,6 +225,66 @@ describe('資料庫約束（e2e）', () => {
         insertBill('series_id', `'${seriesId}'`),
         'bills_one_pending_per_series',
       );
+    });
+  });
+
+  describe('categories（P1 自訂分類，PRD 15.13）', () => {
+    /** 新增一個 A 的自訂支出分類 */
+    const insertCustom = (name: string, isActive = true) =>
+      `INSERT INTO categories (user_id, name, type, is_active)
+       VALUES ('${userA}', '${name}', 'expense', ${isActive})`;
+
+    it('系統分類沒有 code 被擋下', async () => {
+      await expectRejected(
+        `INSERT INTO categories (name, type) VALUES ('沒有代碼', 'expense')`,
+        'categories_code_only_system',
+      );
+    });
+
+    it('自訂分類有 code 被擋下', async () => {
+      await expectRejected(
+        `INSERT INTO categories (user_id, code, name, type)
+         VALUES ('${userA}', 'pet', '寵物', 'expense')`,
+        'categories_code_only_system',
+      );
+    });
+
+    it('系統分類的 code 重複被擋下', async () => {
+      await expectRejected(
+        `INSERT INTO categories (code, name, type) VALUES ('food', '另一個飲食', 'expense')`,
+        'categories_system_code_key',
+      );
+    });
+
+    it('同一個使用者、同類型的啟用中自訂分類重名被擋下', async () => {
+      await prisma.$executeRawUnsafe(insertCustom('寵物'));
+      await expectRejected(
+        insertCustom('寵物'),
+        'categories_user_active_name_key',
+      );
+    });
+
+    it('同名但類型不同、或是別人的分類可以', async () => {
+      await prisma.$executeRawUnsafe(insertCustom('寵物'));
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO categories (user_id, name, type) VALUES ('${userA}', '寵物', 'income')`,
+      );
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO categories (user_id, name, type) VALUES ('${userB}', '寵物', 'expense')`,
+      );
+    });
+
+    it('停用的不算重名：可以再建同名的；同名的已經啟用時，舊的不能再啟用', async () => {
+      const old = await oneId(`${insertCustom('寵物', false)} RETURNING id`);
+      await prisma.$executeRawUnsafe(insertCustom('寵物'));
+      await expectRejected(
+        `UPDATE categories SET is_active = true WHERE id = '${old}'`,
+        'categories_user_active_name_key',
+      );
+    });
+
+    it('自訂分類可以跟系統分類同名（資料庫不擋，由 service 檢查）', async () => {
+      await prisma.$executeRawUnsafe(insertCustom('飲食'));
     });
   });
 

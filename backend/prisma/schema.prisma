@@ -74,7 +74,8 @@ enum CategoryType {
 model Category {
   id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId    String?      @map("user_id") @db.Uuid
-  code      String       @unique
+  // 系統分類的代碼（前端用它顯示圖示）；自訂分類（P1）是 null
+  code      String?
   name      String
   type      CategoryType
   sortOrder Int          @default(0) @map("sort_order")
@@ -216,7 +217,8 @@ model Goal {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Prisma 寫不出來的規則：手動加在 migration 20261027034404_init 的最下面。
+// Prisma 寫不出來的規則：手動加在 migration 20261027034404_init 的最下面，
+// 自訂分類（P1）的規則加在 20261129000000_custom_categories。
 // 清單與說明見 docs/data-dictionary.md「手動加在 migration 的規則」；
 // 自動測試在 test/db-constraints.e2e-spec.ts。
 // 要改這些規則時：另外手寫一份新的 migration，同步更新資料字典與測試。
@@ -225,5 +227,6 @@ model Goal {
 //    繳費：先把本期改成 paid → 再新增下一期 pending
 //    取消繳費：先刪下一期 pending → 再把本期改回 pending
 //
-// P1：開放自訂分類時，categories.code 不能再全域唯一，要改成 (user_id, code)
+// categories（P1 自訂分類）：code 只有系統分類填寫，系統分類的 code 不重複（部分唯一索引）；
+// 同一位使用者、同類型的啟用中自訂分類不重名。跟系統分類同名由 categories service 檢查
 // ─────────────────────────────────────────────────────────────
