@@ -161,8 +161,8 @@ function amountClass(t: Transaction) {
       </template>
     </PageHeader>
 
-    <!-- 篩選（D-A-010）：分類、帳戶、進階篩選在上方，類型是分頁標籤 -->
-    <div class="card mb-4 p-4 pb-0">
+    <!-- 篩選（D-A-010）：分類、帳戶、進階篩選；類型的分頁標籤在下面列表卡片的最上方 -->
+    <div class="card mb-4 p-4">
       <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <AppField label="分類" for="f-cat">
           <!-- 轉帳沒有分類：提示寫在選單裡，不另外加一行字，三個欄位才會對齊 -->
@@ -206,85 +206,87 @@ function amountClass(t: Transaction) {
         <span>日期：<span class="num">{{ dateSummary }}</span></span>
         <button type="button" class="font-semibold text-brand-700 hover:underline" @click="clearDates">清除日期</button>
       </p>
-
-      <div class="mt-4 border-b border-slate-200">
-        <div role="tablist" aria-label="交易類型" class="flex">
-          <button
-            v-for="(tab, i) in TYPE_TABS"
-            :id="`tx-tab-${tab.value || 'all'}`"
-            :key="tab.value"
-            :ref="(el) => { tabEls[i] = el as HTMLButtonElement | null }"
-            type="button"
-            role="tab"
-            :aria-selected="filters.transactionType === tab.value"
-            :tabindex="filters.transactionType === tab.value ? 0 : -1"
-            aria-controls="tx-list"
-            class="-mb-px flex-1 border-b-2 px-2 pt-1 pb-2.5 text-sm font-semibold transition"
-            :class="filters.transactionType === tab.value ? 'border-brand-700 text-brand-800' : 'border-transparent text-slate-500 hover:text-slate-700'"
-            @click="selectType(tab.value)"
-            @keydown="onTabKeydown($event, i)"
-          >
-            {{ tab.label }}
-          </button>
-        </div>
-      </div>
     </div>
 
-    <div id="tx-list" role="tabpanel" :aria-labelledby="`tx-tab-${filters.transactionType || 'all'}`" class="card overflow-hidden">
-      <StateView
-        :loading="result.loading.value"
-        :error="result.error.value"
-        :has-data="!!result.data.value"
-        :empty="(result.data.value?.items.length ?? 0) === 0"
-        :empty-title="hasFilter ? '沒有符合條件的交易' : '還沒有任何交易'"
-        :empty-text="hasFilter ? '試試調整篩選條件' : '按右下角的「＋」記下第一筆'"
-        @retry="result.reload"
-      >
-        <ul class="divide-y divide-slate-100">
-          <li v-for="t in result.data.value!.items" :key="t.id" class="flex items-center gap-3 px-4 py-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg">
-              {{ t.transactionType === 'transfer' ? '🔁' : CATEGORY_ICON[categoryCode(t.categoryId)] ?? '•' }}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-medium text-slate-900">{{ t.transactionType === 'transfer' ? '轉帳' : categoryName(t.categoryId) }}</span>
-                <AppBadge v-if="t.isBillGenerated" tone="violet">帳單</AppBadge>
-                <AppBadge v-if="t.transactionDate > today" tone="amber">未來</AppBadge>
+    <div class="card overflow-hidden">
+      <!-- 類型的分頁標籤（D-A-010）：放在列表卡片最上方，切換的內容是下面的列表 -->
+      <div role="tablist" aria-label="交易類型" class="flex border-b border-slate-200">
+        <button
+          v-for="(tab, i) in TYPE_TABS"
+          :id="`tx-tab-${tab.value || 'all'}`"
+          :key="tab.value"
+          :ref="(el) => { tabEls[i] = el as HTMLButtonElement | null }"
+          type="button"
+          role="tab"
+          :aria-selected="filters.transactionType === tab.value"
+          :tabindex="filters.transactionType === tab.value ? 0 : -1"
+          aria-controls="tx-list"
+          class="-mb-px flex-1 border-b-2 px-2 pt-3 pb-2.5 text-sm font-semibold transition"
+          :class="filters.transactionType === tab.value ? 'border-brand-700 text-brand-800' : 'border-transparent text-slate-500 hover:text-slate-700'"
+          @click="selectType(tab.value)"
+          @keydown="onTabKeydown($event, i)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <!-- 分頁的內容：只包住列表（StateView 沒有單一外層元素，tabpanel 的屬性要加在這層） -->
+      <div id="tx-list" role="tabpanel" :aria-labelledby="`tx-tab-${filters.transactionType || 'all'}`">
+        <StateView
+          :loading="result.loading.value"
+          :error="result.error.value"
+          :has-data="!!result.data.value"
+          :empty="(result.data.value?.items.length ?? 0) === 0"
+          :empty-title="hasFilter ? '沒有符合條件的交易' : '還沒有任何交易'"
+          :empty-text="hasFilter ? '試試調整篩選條件' : '按右下角的「＋」記下第一筆'"
+          @retry="result.reload"
+        >
+          <ul class="divide-y divide-slate-100">
+            <li v-for="t in result.data.value!.items" :key="t.id" class="flex items-center gap-3 px-4 py-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg">
+                {{ t.transactionType === 'transfer' ? '🔁' : CATEGORY_ICON[categoryCode(t.categoryId)] ?? '•' }}
               </div>
-              <p class="truncate text-xs text-slate-500">
-                {{ formatDate(t.transactionDate) }} ·
-                {{ t.transactionType === 'transfer' ? `${accountName(t.accountId)} → ${accountName(t.toAccountId)}` : accountName(t.accountId) }}
-                <template v-if="t.note"> · {{ t.note }}</template>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-medium text-slate-900">{{ t.transactionType === 'transfer' ? '轉帳' : categoryName(t.categoryId) }}</span>
+                  <AppBadge v-if="t.isBillGenerated" tone="violet">帳單</AppBadge>
+                  <AppBadge v-if="t.transactionDate > today" tone="amber">未來</AppBadge>
+                </div>
+                <p class="truncate text-xs text-slate-500">
+                  {{ formatDate(t.transactionDate) }} ·
+                  {{ t.transactionType === 'transfer' ? `${accountName(t.accountId)} → ${accountName(t.toAccountId)}` : accountName(t.accountId) }}
+                  <template v-if="t.note"> · {{ t.note }}</template>
+                </p>
+              </div>
+              <p class="num shrink-0 text-right font-bold" :class="amountClass(t)">
+                {{ t.transactionType === 'income' ? '+' : t.transactionType === 'expense' ? '−' : '' }}{{ formatMoney(t.amount) }}
               </p>
+              <div class="flex shrink-0 gap-0.5">
+                <!-- 帳單產生的交易：到帳單頁修改或取消繳費（§16.5） -->
+                <NuxtLink v-if="t.isBillGenerated" to="/bills" class="px-2 py-1 text-xs text-slate-400 hover:text-brand-700">到帳單頁</NuxtLink>
+                <!-- 帳戶已停用：不能修改或刪除，要先到帳戶頁重新啟用（§15.11、AC-26） -->
+                <span
+                  v-else-if="touchesInactiveAccount(t)"
+                  class="px-2 py-1 text-xs text-slate-400"
+                  title="這筆交易的帳戶已停用，重新啟用帳戶後才能修改或刪除"
+                >帳戶已停用</span>
+                <template v-else>
+                  <AppButton size="sm" variant="ghost" :aria-label="`編輯 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="editing = t">編輯</AppButton>
+                  <AppButton size="sm" variant="ghost" class="text-rose-600" :aria-label="`刪除 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="remove(t)">刪除</AppButton>
+                </template>
+              </div>
+            </li>
+          </ul>
+          <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
+            <span class="text-slate-500">共 {{ result.data.value!.total }} 筆</span>
+            <div v-if="pages > 1" class="flex items-center gap-2">
+              <AppButton size="sm" variant="secondary" :disabled="page <= 1" @click="page--">上一頁</AppButton>
+              <span class="num">{{ page }} / {{ pages }}</span>
+              <AppButton size="sm" variant="secondary" :disabled="page >= pages" @click="page++">下一頁</AppButton>
             </div>
-            <p class="num shrink-0 text-right font-bold" :class="amountClass(t)">
-              {{ t.transactionType === 'income' ? '+' : t.transactionType === 'expense' ? '−' : '' }}{{ formatMoney(t.amount) }}
-            </p>
-            <div class="flex shrink-0 gap-0.5">
-              <!-- 帳單產生的交易：到帳單頁修改或取消繳費（§16.5） -->
-              <NuxtLink v-if="t.isBillGenerated" to="/bills" class="px-2 py-1 text-xs text-slate-400 hover:text-brand-700">到帳單頁</NuxtLink>
-              <!-- 帳戶已停用：不能修改或刪除，要先到帳戶頁重新啟用（§15.11、AC-26） -->
-              <span
-                v-else-if="touchesInactiveAccount(t)"
-                class="px-2 py-1 text-xs text-slate-400"
-                title="這筆交易的帳戶已停用，重新啟用帳戶後才能修改或刪除"
-              >帳戶已停用</span>
-              <template v-else>
-                <AppButton size="sm" variant="ghost" :aria-label="`編輯 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="editing = t">編輯</AppButton>
-                <AppButton size="sm" variant="ghost" class="text-rose-600" :aria-label="`刪除 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="remove(t)">刪除</AppButton>
-              </template>
-            </div>
-          </li>
-        </ul>
-        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
-          <span class="text-slate-500">共 {{ result.data.value!.total }} 筆</span>
-          <div v-if="pages > 1" class="flex items-center gap-2">
-            <AppButton size="sm" variant="secondary" :disabled="page <= 1" @click="page--">上一頁</AppButton>
-            <span class="num">{{ page }} / {{ pages }}</span>
-            <AppButton size="sm" variant="secondary" :disabled="page >= pages" @click="page++">下一頁</AppButton>
           </div>
-        </div>
-      </StateView>
+        </StateView>
+      </div>
     </div>
 
     <AppModal v-model:open="editOpen" title="編輯交易">
