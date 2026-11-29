@@ -155,10 +155,12 @@ CREATE UNIQUE INDEX categories_user_active_name_key
 
 ### 型別修正（`code` 變成 `string | null`）
 
+各檔案裡 `CATEGORY_ICON[c.code]` 那一行（不寫行號，檔案改了也找得到）：
+
 | 檔案 | 現在 | 改成 |
 |---|---|---|
-| `components/TransactionForm.vue:261` | `CATEGORY_ICON[c.code]` | `CATEGORY_ICON[c.code ?? '']` |
-| `components/BillForm.vue:132` | `CATEGORY_ICON[c.code]` | `CATEGORY_ICON[c.code ?? '']` |
+| `components/TransactionForm.vue` | `CATEGORY_ICON[c.code]` | `CATEGORY_ICON[c.code ?? '']` |
+| `components/BillForm.vue` | `CATEGORY_ICON[c.code]` | `CATEGORY_ICON[c.code ?? '']` |
 
 `pages/transactions.vue`、`pages/bills.vue` 的 `categoryCode()` 已經寫 `?.code ?? ''`，不用改。
 
