@@ -37,6 +37,7 @@ Nuxt 4（SPA，`ssr: false`）。初版由 B 依 **PRD v0.5.8** 做成，需求�
 | 帳單頁（繳費、取消繳費、停止重複） | B | ✅ 接上後端 |
 | 貸款頁（含月付自動計算） | B | ✅ 接上後端 |
 | Dashboard 報表區塊（收支、帳單、貸款）、自選顯示區塊（#117） | B | ✅ 接上後端 |
+| Dashboard 月收支趨勢圖（Chart.js＋vue-chartjs，#114） | B | ✅ 接上後端 |
 | 共用元件、API client | B | ✅ 型別從 `backend/openapi.json` 產生 |
 | 問卷、目標頁（含調整目標） | A | ✅ 接上後端 |
 | Dashboard 第一屏、共用版型 | A | 🟣 暫時版本 |
