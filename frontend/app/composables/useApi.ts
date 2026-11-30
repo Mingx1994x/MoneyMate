@@ -1,7 +1,7 @@
 import { ApiError, type ErrorDetail } from '~/lib/api-error'
 import { mockRequest } from '~/mock/client'
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 type Query = Record<string, string | number | boolean | null | undefined>
 
 /**
@@ -47,6 +47,7 @@ export function useApi() {
   return {
     get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
     post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body }),
+    put: <T>(path: string, body?: unknown) => request<T>('PUT', path, { body }),
     patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body }),
     del: <T = null>(path: string, query?: Query) => request<T>('DELETE', path, { query }),
   }

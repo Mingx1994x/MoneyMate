@@ -580,6 +580,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 月收支趨勢（最近 N 個完整月）
+         * @description 回傳最近 months 個完整月的收入、支出合計（D-A-005、US-14），不含台北本月，由舊到新排序。例：台北今天 2026-11-20、months=6 → 2026-05～2026-10。
+         *
+         *     規則與 summary 的本月收支相同（PRD 15.2）：只加收入、支出，不含轉帳與繳卡費；停用帳戶的交易也算。沒有交易的月也會回傳，收支都是 "0.00"。
+         *
+         *     回應包一層 { items: [...] }，和其他不分頁的列表相同。
+         */
+        get: operations["Dashboard_trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 取得 Dashboard 隱藏的區塊
+         * @description 可以隱藏的區塊：第一屏 today-bills、cash-gap；報表 monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend。一句下一步、快速記帳固定顯示，沒有代碼（D-A-008）。
+         *
+         *     只存「隱藏」的清單：之後新增的區塊不在清單裡，預設就會顯示。隱藏只影響畫面，/dashboard/summary 照常計算所有區塊（nextStep 也照常判斷逾期帳單）。
+         *
+         *     hiddenBlocks 一律去重、依上面列的固定順序回傳，不代表畫面上的順序。
+         *
+         *     token 對應的使用者不存在時（例如資料庫被重設）回 401 AUTH_UNAUTHENTICATED，和 /auth/me 相同。
+         *
+         *     還沒設定過時回 []（全部顯示）。資料庫裡已經不存在的舊代碼會被過濾掉。
+         */
+        get: operations["DashboardLayout_getLayout"];
+        /**
+         * 更新 Dashboard 隱藏的區塊（整份取代）
+         * @description 可以隱藏的區塊：第一屏 today-bills、cash-gap；報表 monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend。一句下一步、快速記帳固定顯示，沒有代碼（D-A-008）。
+         *
+         *     只存「隱藏」的清單：之後新增的區塊不在清單裡，預設就會顯示。隱藏只影響畫面，/dashboard/summary 照常計算所有區塊（nextStep 也照常判斷逾期帳單）。
+         *
+         *     hiddenBlocks 一律去重、依上面列的固定順序回傳，不代表畫面上的順序。
+         *
+         *     token 對應的使用者不存在時（例如資料庫被重設）回 401 AUTH_UNAUTHENTICATED，和 /auth/me 相同。
+         *
+         *     送整份清單、整份取代，[] 代表全部顯示。順序不影響結果，重複的代碼會去重；回傳整理後存進資料庫的清單。
+         *
+         *     不認得的代碼、不是陣列、超過 20 個元素回 VALIDATION_FAILED（field: hiddenBlocks）。去重後 6 個報表區塊全部隱藏時回 DASHBOARD_REPORT_REQUIRED（field: hiddenBlocks），設定不變。
+         */
+        put: operations["DashboardLayout_updateLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -635,7 +701,7 @@ export interface components {
          * @description 前端只用這個判斷；遇到不認得的代碼時顯示 message
          * @enum {string}
          */
-        ErrorCode: "AUTH_UNAUTHENTICATED" | "BAD_REQUEST" | "CONFLICT" | "FORBIDDEN" | "INTERNAL_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNSUPPORTED_MEDIA_TYPE" | "VALIDATION_FAILED" | "AMOUNT_INVALID" | "AMOUNT_NEGATIVE" | "AMOUNT_NOT_POSITIVE" | "AMOUNT_OVERFLOW" | "NAME_INVALID" | "AUTH_EMAIL_TAKEN" | "AUTH_INVALID_CREDENTIALS" | "ONBOARDING_ALREADY_DONE" | "ONBOARDING_REQUIRED" | "ACCOUNT_DEACTIVATE_BLOCKED" | "ACCOUNT_IN_USE" | "ACCOUNT_INACTIVE" | "ACCOUNT_NOT_FOUND" | "OPENING_BALANCE_NEGATIVE" | "CATEGORY_NOT_FOUND" | "CATEGORY_TYPE_MISMATCH" | "BILL_LINKED_TRANSACTION" | "TRANSACTION_FIELDS_MISMATCH" | "TRANSACTION_NOT_FOUND" | "TRANSFER_SAME_ACCOUNT" | "BILL_ALREADY_PAID" | "BILL_NOT_FOUND" | "BILL_NOT_PAID" | "NEXT_BILL_ALREADY_PAID" | "PAID_DATE_IN_FUTURE" | "LOAN_END_DATE_IN_PAST" | "LOAN_MONTHLY_PAYMENT_REQUIRED" | "LOAN_NOT_FOUND";
+        ErrorCode: "AUTH_UNAUTHENTICATED" | "BAD_REQUEST" | "CONFLICT" | "FORBIDDEN" | "INTERNAL_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNSUPPORTED_MEDIA_TYPE" | "VALIDATION_FAILED" | "AMOUNT_INVALID" | "AMOUNT_NEGATIVE" | "AMOUNT_NOT_POSITIVE" | "AMOUNT_OVERFLOW" | "NAME_INVALID" | "AUTH_EMAIL_TAKEN" | "AUTH_INVALID_CREDENTIALS" | "ONBOARDING_ALREADY_DONE" | "ONBOARDING_REQUIRED" | "ACCOUNT_DEACTIVATE_BLOCKED" | "ACCOUNT_IN_USE" | "ACCOUNT_INACTIVE" | "ACCOUNT_NOT_FOUND" | "OPENING_BALANCE_NEGATIVE" | "CATEGORY_NOT_FOUND" | "CATEGORY_TYPE_MISMATCH" | "BILL_LINKED_TRANSACTION" | "TRANSACTION_FIELDS_MISMATCH" | "TRANSACTION_NOT_FOUND" | "TRANSFER_SAME_ACCOUNT" | "DASHBOARD_REPORT_REQUIRED" | "BILL_ALREADY_PAID" | "BILL_NOT_FOUND" | "BILL_NOT_PAID" | "NEXT_BILL_ALREADY_PAID" | "PAID_DATE_IN_FUTURE" | "LOAN_END_DATE_IN_PAST" | "LOAN_MONTHLY_PAYMENT_REQUIRED" | "LOAN_NOT_FOUND";
         ErrorDetailDto: {
             /**
              * @description 請求中的屬性路徑，與送出的 camelCase 名稱相同
@@ -1803,6 +1869,52 @@ export interface components {
              *     ]
              */
             unavailable: components["schemas"]["DashboardSection"][];
+        };
+        DashboardTrendMonthDto: {
+            /**
+             * @description 月份 YYYY-MM
+             * @example 2026-10
+             */
+            month: string;
+            /**
+             * @description 該月收入合計，金額字串；沒有交易是 "0.00"
+             * @example 52000.00
+             */
+            incomeTotal: string;
+            /**
+             * @description 該月支出合計，金額字串；不含轉帳、繳卡費
+             * @example 31850.00
+             */
+            expenseTotal: string;
+        };
+        DashboardTrendResponseDto: {
+            /** @description 由舊到新，固定 months 筆 */
+            items: components["schemas"]["DashboardTrendMonthDto"][];
+        };
+        /**
+         * @description 隱藏的區塊代碼，已去重、依固定順序排列（不代表畫面上的順序）；[] 代表全部顯示
+         * @enum {string}
+         */
+        DashboardBlock: "today-bills" | "cash-gap" | "monthly-summary" | "accounts-total" | "net-worth" | "upcoming-bills" | "loans" | "trend";
+        DashboardLayoutResponseDto: {
+            /**
+             * @description 隱藏的區塊代碼，已去重、依固定順序排列（不代表畫面上的順序）；[] 代表全部顯示
+             * @example [
+             *       "loans",
+             *       "trend"
+             *     ]
+             */
+            hiddenBlocks: components["schemas"]["DashboardBlock"][];
+        };
+        UpdateDashboardLayoutDto: {
+            /**
+             * @description 要隱藏的區塊代碼，整份取代；[] 代表全部顯示。順序不影響結果、重複的代碼會去重。報表區塊（monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend）全部隱藏時回 DASHBOARD_REPORT_REQUIRED
+             * @example [
+             *       "loans",
+             *       "trend"
+             *     ]
+             */
+            hiddenBlocks: components["schemas"]["DashboardBlock"][];
         };
     };
     responses: never;
@@ -3497,6 +3609,119 @@ export interface operations {
                 };
             };
             /** @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    Dashboard_trend: {
+        parameters: {
+            query?: {
+                /** @description 最近幾個完整月（不含台北本月） */
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardTrendResponseDto"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DashboardLayout_getLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DashboardLayout_updateLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDashboardLayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponseDto"];
+                };
+            };
+            /**
+             * @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位
+             *
+             *     `DASHBOARD_REPORT_REQUIRED`：報表至少要留一個區塊
+             */
             400: {
                 headers: {
                     [name: string]: unknown;

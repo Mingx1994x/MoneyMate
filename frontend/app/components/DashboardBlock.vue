@@ -3,7 +3,9 @@
  * Dashboard 的一個可隱藏區塊（B，#117）。編輯版面時右上角出現「隱藏」；
  * 報表只剩這一個時按鈕停用，提示至少要留一個。
  */
-const props = defineProps<{ code: string }>()
+import type { DashboardBlock } from '~/types/api'
+
+const props = defineProps<{ code: DashboardBlock }>()
 const layout = useDashboardLayout()
 const toast = useToast()
 const label = computed(() => layout.blocks.find((b) => b.code === props.code)?.label ?? '')

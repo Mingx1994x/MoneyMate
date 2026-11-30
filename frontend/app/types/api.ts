@@ -58,6 +58,9 @@ export type BillBrief = Schemas['DashboardBillBriefDto']
 export type NextStep = Schemas['DashboardNextStepDto']
 export type DashboardSection = Schemas['DashboardSection']
 export type DashboardSummary = Schemas['DashboardSummaryResponseDto']
+export type DashboardBlock = Schemas['DashboardBlock']
+export type DashboardLayout = Schemas['DashboardLayoutResponseDto']
+export type UpdateDashboardLayoutBody = Schemas['UpdateDashboardLayoutDto']
 
 // ---------- Errors ----------
 /** 後端的錯誤代碼（docs/error-codes.md）。前端自己的代碼（NETWORK_ERROR）不在這裡面 */
