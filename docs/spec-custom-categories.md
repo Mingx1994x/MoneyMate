@@ -181,7 +181,14 @@ CREATE UNIQUE INDEX categories_user_active_name_key
   - 收到 409 `CATEGORY_NAME_TAKEN` → 名稱欄位顯示錯誤。
 - 新增：名稱＋類型（預設是目前的分頁），建立後不能改類型，畫面上要寫出來。
 - 同類型啟用中已經 10 個時，新增按鈕改成不能按，並顯示「最多 10 個，可以停用不用的分類」（後端也會擋，回 409 `CATEGORY_LIMIT_REACHED`）。
-- 快速記帳的分類區最後可以加一顆「＋ 新增分類」連到這頁（可選）。
+
+### 快速記帳的「＋ 新增分類」（B 提議，2026/11/30 定案）
+
+- 快速記帳的支出、收入分類區最後加一顆「＋ 新增分類」，在視窗裡直接輸入名稱建立（`POST /categories`，類型＝目前的分頁），不跳頁。
+- 建好後自動選取，但**不直接存檔**，使用者確認後再存（快速記帳是點分類就存，避免沒確認就記一筆）。
+- 同類型啟用中的自訂分類滿 10 個時不能按（後端也會擋，回 409 `CATEGORY_LIMIT_REACHED`）。
+- 收到 409 `CATEGORY_NAME_TAKEN` → 視窗裡的名稱欄位顯示錯誤，視窗不關。
+- 分類按鈕上**不放編輯圖示**（手機容易誤觸、直接存檔）。改名、停用、啟用、刪除都到 `/categories` 頁。
 
 ---
 
@@ -191,7 +198,7 @@ CREATE UNIQUE INDEX categories_user_active_name_key
 
 1. **後端 PR**（Jason，D 審 schema、E 審後端）：migration、seed、API、錯誤代碼、`openapi.json`、data-dictionary。
    因為 CI 會用這個 PR 的 `openapi.json` 檢查前端，第四節的兩行型別修正要放在同一個 PR，PR 說明寫原因，A、E 都審。
-2. **前端 PR**（B，A 審）：`useLookups` 帶 `includeInactive`、表單顯示已停用分類、分類管理頁。
+2. **前端 PR**（B，A 審）：`useLookups` 帶 `includeInactive`、表單顯示已停用分類、分類管理頁、快速記帳的「＋ 新增分類」。
 
 ## 六、測試要改或要補
 
@@ -215,3 +222,4 @@ CREATE UNIQUE INDEX categories_user_active_name_key
 
 - ~~分類管理頁誰做~~ → B（Gianni）
 - ~~放在哪裡~~ → 獨立頁面 `/categories`（建議，B 確認）
+- ~~快速記帳要不要放編輯圖示~~ → 不放，只加「＋ 新增分類」，其他操作到 `/categories`（2026/11/30，B 提議、D 同意）
