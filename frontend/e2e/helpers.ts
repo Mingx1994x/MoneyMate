@@ -6,6 +6,7 @@ if (password.length < 8) throw new Error('請設定 E2E_PASSWORD（8 字元以�
 
 /** D 的固定帳號（docs/e2e-fixtures.md），只讀不改 */
 export const E2E_NEW = 'e2e-new@moneymate.test'
+export const E2E_DASHBOARD = 'e2e-dashboard@moneymate.test'
 export const E2E_GOAL = 'e2e-goal@moneymate.test'
 
 /** 註冊新帳號（要測新增、修改時用），註冊完會在問卷頁 */
