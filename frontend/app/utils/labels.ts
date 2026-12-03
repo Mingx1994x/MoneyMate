@@ -1,4 +1,5 @@
 import type { AccountType, LoanType, Recurrence, TransactionType } from '~/types/api'
+import type { PixelIconName } from '~/utils/pixel-sprites'
 
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
   cash: '現金',
@@ -34,17 +35,18 @@ export const LOAN_TYPE_LABEL: Record<LoanType, string> = {
   other: '其他',
 }
 
-export const CATEGORY_ICON: Record<string, string> = {
-  salary: '💼',
-  investment_income: '📈',
-  other_income: '🎁',
-  food: '🍱',
-  transport: '🚇',
-  living: '🧺',
-  housing: '🏠',
-  loan_payment: '🏦',
-  insurance: '🛡️',
-  tax: '🧾',
-  subscription: '📺',
-  other_expense: '📦',
+/** 系統分類的像素圖示（<PixelIcon :name>）；查不到的分類（例如之後的自訂分類）由呼叫端給預設圖示 */
+export const CATEGORY_ICON: Record<string, PixelIconName> = {
+  salary: 'briefcase',
+  investment_income: 'chart',
+  other_income: 'gift',
+  food: 'bowl',
+  transport: 'car',
+  living: 'basket',
+  housing: 'home',
+  loan_payment: 'bank',
+  insurance: 'shield',
+  tax: 'receipt',
+  subscription: 'tv',
+  other_expense: 'box',
 }

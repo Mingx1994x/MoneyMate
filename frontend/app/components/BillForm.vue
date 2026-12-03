@@ -129,7 +129,7 @@ const RECURRENCES = [
             :class="form.categoryId === c.id ? 'chip-on' : 'chip-off'"
             @click="form.categoryId = c.id"
           >
-            <span class="text-lg leading-none">{{ CATEGORY_ICON[c.code] ?? '•' }}</span>
+            <PixelIcon :name="CATEGORY_ICON[c.code] ?? 'tag'" :size="18" />
             <span class="text-xs">{{ c.name }}</span>
           </button>
         </div>
