@@ -9,7 +9,7 @@
 import { errorText } from '~/lib/api-error'
 import { formatAmount, formatMoney, toCents } from '~/lib/money'
 import type { Account, DashboardSummary, ListResponse, UpdateAccountBody } from '~/types/api'
-import { ACCOUNT_TYPE_LABEL } from '~/utils/labels'
+import { ACCOUNT_TYPE_ICON, ACCOUNT_TYPE_LABEL } from '~/utils/labels'
 import type { PixelIconName } from '~/utils/pixel-sprites'
 
 const api = useApi()
@@ -26,10 +26,10 @@ const summary = useResource(() => api.get<DashboardSummary>('/dashboard/summary'
 
 // 帳戶卡片的像素圖示（設計稿）：現金金幣、銀行、投資長條圖、信用卡；舊的估計帳戶用寶箱
 const ACCOUNT_TILE: Record<Account['accountType'], { icon: PixelIconName; cls: string }> = {
-  cash: { icon: 'coin', cls: 'bg-coin-soft' },
-  bank: { icon: 'bank', cls: 'bg-mint text-forest-deep' },
-  investment: { icon: 'chart', cls: 'bg-mint text-moss' },
-  credit_card: { icon: 'card', cls: 'bg-mint text-forest-deep' },
+  cash: { icon: ACCOUNT_TYPE_ICON.cash, cls: 'bg-coin-soft' },
+  bank: { icon: ACCOUNT_TYPE_ICON.bank, cls: 'bg-mint text-forest-deep' },
+  investment: { icon: ACCOUNT_TYPE_ICON.investment, cls: 'bg-mint text-moss' },
+  credit_card: { icon: ACCOUNT_TYPE_ICON.credit_card, cls: 'bg-mint text-forest-deep' },
 }
 const tileOf = (a: Account) => (a.isEstimate ? { icon: 'chest' as const, cls: 'bg-coin-soft' } : ACCOUNT_TILE[a.accountType])
 

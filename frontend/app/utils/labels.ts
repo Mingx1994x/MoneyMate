@@ -8,11 +8,12 @@ export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
   credit_card: '信用卡',
 }
 
-export const ACCOUNT_TYPE_ICON: Record<AccountType, string> = {
-  cash: '💵',
-  bank: '🏦',
-  investment: '📈',
-  credit_card: '💳',
+/** 帳戶類型的像素圖示（<PixelIcon :name>），帳戶頁的卡片和新增帳戶表單共用 */
+export const ACCOUNT_TYPE_ICON: Record<AccountType, PixelIconName> = {
+  cash: 'coin',
+  bank: 'bank',
+  investment: 'chart',
+  credit_card: 'card',
 }
 
 export const TX_TYPE_LABEL: Record<TransactionType, string> = {
