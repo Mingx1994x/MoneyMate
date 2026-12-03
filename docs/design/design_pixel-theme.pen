@@ -10046,7 +10046,7 @@
       "type": "frame",
       "id": "D3E88",
       "x": 0,
-      "y": 1400,
+      "y": 1700,
       "name": "Bills / Desktop",
       "clip": true,
       "width": 1440,
@@ -11653,7 +11653,7 @@
       "type": "frame",
       "id": "uiXig",
       "x": 1560,
-      "y": 1700,
+      "y": 2000,
       "name": "Bills / Dialogs",
       "width": 1400,
       "height": 700,
@@ -12763,7 +12763,7 @@
       "type": "frame",
       "id": "Hv6PC",
       "x": 0,
-      "y": 2340,
+      "y": 2640,
       "name": "Transactions / Desktop",
       "clip": true,
       "width": 1440,
@@ -15156,7 +15156,7 @@
       "type": "frame",
       "id": "LHFMy",
       "x": 1560,
-      "y": 2520,
+      "y": 2820,
       "name": "Accounts / Desktop",
       "clip": true,
       "width": 1440,
@@ -16495,7 +16495,7 @@
       "type": "frame",
       "id": "JGiWB",
       "x": 0,
-      "y": 3640,
+      "y": 3940,
       "name": "Loans / Desktop",
       "clip": true,
       "width": 1440,
@@ -17657,7 +17657,7 @@
       "type": "frame",
       "id": "rIqkT",
       "x": 1560,
-      "y": 3440,
+      "y": 3740,
       "name": "Goal / Desktop",
       "clip": true,
       "width": 1440,
@@ -19425,7 +19425,7 @@
       "type": "frame",
       "id": "UxCvQ",
       "x": 0,
-      "y": 4720,
+      "y": 5020,
       "name": "Login / Desktop",
       "clip": true,
       "width": 1440,
@@ -20535,7 +20535,7 @@
       "type": "frame",
       "id": "h8qWs5",
       "x": 1560,
-      "y": 4720,
+      "y": 5020,
       "name": "Onboarding Q1 / Mobile",
       "clip": true,
       "width": 390,
@@ -21296,7 +21296,7 @@
       "type": "frame",
       "id": "k4eP0",
       "x": 3480,
-      "y": 4720,
+      "y": 5020,
       "name": "Onboarding Result / Mobile",
       "clip": true,
       "width": 390,
@@ -24070,7 +24070,7 @@
       "type": "frame",
       "id": "XKl76",
       "x": 3080,
-      "y": 2340,
+      "y": 2640,
       "name": "Transactions / Filter States",
       "width": 1440,
       "fill": "$parchment",
@@ -30528,7 +30528,7 @@
       "type": "frame",
       "id": "Sqnyq",
       "x": 2040,
-      "y": 4720,
+      "y": 5020,
       "name": "Onboarding Q1 自己填 / Mobile",
       "clip": true,
       "width": 390,
@@ -31335,7 +31335,7 @@
       "type": "frame",
       "id": "FVkYh",
       "x": 2520,
-      "y": 4720,
+      "y": 5020,
       "name": "Onboarding Q2 / Mobile",
       "clip": true,
       "width": 390,
@@ -32148,7 +32148,7 @@
       "type": "frame",
       "id": "pmA68",
       "x": 3000,
-      "y": 4720,
+      "y": 5020,
       "name": "Onboarding Q2 自己填 / Mobile",
       "clip": true,
       "width": 390,
@@ -33007,7 +33007,7 @@
       "type": "frame",
       "id": "J53L8j",
       "x": 0,
-      "y": 5740,
+      "y": 6040,
       "name": "Register / Desktop",
       "clip": true,
       "width": 1440,
@@ -33494,6 +33494,877 @@
               "fontFamily": "$font-cn",
               "fontSize": 14,
               "fontWeight": "700"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "YB2N9",
+      "x": 0,
+      "y": -1620,
+      "name": "Sprites / 分類",
+      "fill": "#FFFDF6",
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 24,
+      "children": [
+        {
+          "type": "text",
+          "id": "o4U5U",
+          "name": "Title",
+          "fill": "$ink-soft",
+          "content": "分類圖示（frontend/app/utils/labels.ts 的 CATEGORY_ICON）：一律 9×9，外框跟著文字顏色（這裡用 ink）、填色用 coin；沒有對應圖示的分類（之後的自訂分類）用 tag",
+          "fontFamily": "$font-cn",
+          "fontSize": 13,
+          "fontWeight": "700"
+        },
+        {
+          "type": "frame",
+          "id": "ZRWCQ",
+          "name": "Row",
+          "gap": 24,
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "frame",
+              "id": "apmEv",
+              "name": "薪資",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "sHlXv",
+                  "name": "cat-briefcase",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "D1Nzsm",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M3 0h3v1h-3z m-1 1h1v1h-1z m4 0h1v1h-1z m-6 1h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-8 1h3v1h-3z m6 0h3v1h-3z m-6 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-8 1h9v1h-9z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "G6MMlv",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M3 5h3v1h-3z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "M8kHn",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "薪資",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "Vkv9O",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "briefcase",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "KF54G",
+              "name": "投資收入",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "wLugS",
+                  "type": "ref",
+                  "ref": "B4k5IT",
+                  "name": "chart",
+                  "descendants": {
+                    "u1aVF": {
+                      "fill": "#0C2A1C"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "kpMMt",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "投資收入",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "Ml9z8",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "chart（沿用）",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "X9KSa",
+              "name": "其他收入",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "viWhm",
+                  "name": "cat-gift",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "GYX3j",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M1 0h2v1h-2z m5 0h2v1h-2z m-6 1h1v1h-1z m3 0h1v1h-1z m2 0h1v1h-1z m3 0h1v1h-1z m-8 1h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-8 1h9v1h-9z m1 1h1v1h-1z m6 0h1v1h-1z m-6 1h1v1h-1z m6 0h1v1h-1z m-6 1h1v1h-1z m6 0h1v1h-1z m-6 1h7v1h-7z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "dIzPp",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M4 1h1v1h-1z m0 2h1v1h-1z m0 2h1v1h-1z m0 1h1v1h-1z m0 1h1v1h-1z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "l5qdXl",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "其他收入",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "ckLFl",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "gift",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "s3CzQi",
+              "name": "飲食",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mQEDG",
+                  "name": "cat-bowl",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "O68Zz",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M3 1h3v1h-3z m-2 1h2v1h-2z m5 0h2v1h-2z m-6 1h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-7 1h1v1h-1z m6 0h1v1h-1z m-5 1h5v1h-5z m1 1h3v1h-3z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "M3TTLH",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M1 4h7v1h-7z m0 1h7v1h-7z m1 1h5v1h-5z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "j6s7j4",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "飲食",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "sUPtL",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "bowl",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "BMgwG",
+              "name": "交通",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Z65Jf3",
+                  "name": "cat-car",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "sdmNo",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M2 0h5v1h-5z m-1 1h1v1h-1z m3 0h1v1h-1z m3 0h1v1h-1z m-7 1h1v1h-1z m4 0h1v1h-1z m4 0h1v1h-1z m-8 1h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-8 1h9v1h-9z m1 1h2v1h-2z m5 0h2v1h-2z m-5 1h2v1h-2z m5 0h2v1h-2z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "F7YY3",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M1 4h7v1h-7z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "XaZDt",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "交通",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "Y8kYM6",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "car",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JN30H",
+              "name": "生活",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "pZTfL",
+                  "name": "cat-basket",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "oyzQ1",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M3 0h3v1h-3z m-1 1h1v1h-1z m4 0h1v1h-1z m-5 1h1v1h-1z m6 0h1v1h-1z m-7 1h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-7 1h1v1h-1z m6 0h1v1h-1z m-6 1h1v1h-1z m6 0h1v1h-1z m-6 1h1v1h-1z m6 0h1v1h-1z m-5 1h5v1h-5z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "n0DKj",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M1 4h7v1h-7z m1 1h1v1h-1z m2 0h1v1h-1z m2 0h1v1h-1z m-4 1h5v1h-5z m0 1h1v1h-1z m2 0h1v1h-1z m2 0h1v1h-1z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "UMlo8",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "生活",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "NYSph",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "basket",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xeNao",
+              "name": "住房",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "dJ6QH",
+                  "type": "ref",
+                  "ref": "BmAUd",
+                  "name": "home",
+                  "descendants": {
+                    "JQIk4": {
+                      "fill": "#0C2A1C"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "xfRkF",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "住房",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "B9rI07",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "home（沿用）",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "C5ACUA",
+              "name": "貸款還款",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "NJMvD",
+                  "type": "ref",
+                  "ref": "Ithpo",
+                  "name": "bank",
+                  "descendants": {
+                    "mJG46": {
+                      "fill": "#0C2A1C"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "i5wNrO",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "貸款還款",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "l8pamt",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "bank（沿用）",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uS5pN",
+              "name": "保險",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "E57ohf",
+                  "name": "cat-shield",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "g0R6u1",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M0 0h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-7 1h1v1h-1z m6 0h1v1h-1z m-5 1h1v1h-1z m4 0h1v1h-1z m-3 1h1v1h-1z m2 0h1v1h-1z m-1 1h1v1h-1z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "pumJB",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M1 1h7v1h-7z m0 1h5v1h-5z m6 0h1v1h-1z m-6 1h4v1h-4z m5 0h2v1h-2z m-5 1h1v1h-1z m2 0h1v1h-1z m2 0h3v1h-3z m-3 1h1v1h-1z m2 0h3v1h-3z m-1 1h3v1h-3z m1 1h1v1h-1z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "LxCvq",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "保險",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "V0LX9",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "shield",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "i12Vg6",
+              "name": "稅費",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "MFv61",
+                  "type": "ref",
+                  "ref": "QNAgm",
+                  "name": "receipt",
+                  "descendants": {
+                    "MCzsu": {
+                      "fill": "#0C2A1C"
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "v2OATD",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "稅費",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "euQR3",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "receipt（沿用）",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "M0KUnW",
+              "name": "訂閱",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SdUip",
+                  "name": "cat-tv",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "fwz38",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M2 0h1v1h-1z m4 0h1v1h-1z m-3 1h1v1h-1z m2 0h1v1h-1z m-5 1h9v1h-9z m0 1h1v1h-1z m8 0h1v1h-1z m-8 1h1v1h-1z m4 0h1v1h-1z m4 0h1v1h-1z m-8 1h1v1h-1z m4 0h2v1h-2z m4 0h1v1h-1z m-8 1h1v1h-1z m4 0h1v1h-1z m4 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-8 1h9v1h-9z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "aSuKI",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M1 3h7v1h-7z m0 1h3v1h-3z m4 0h3v1h-3z m-4 1h3v1h-3z m5 0h2v1h-2z m-5 1h3v1h-3z m4 0h3v1h-3z m-4 1h7v1h-7z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "qtkQM",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "訂閱",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "b2ieDX",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "tv",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ocdUw",
+              "name": "其他",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "P2EtPl",
+                  "name": "cat-box",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "C1gEmU",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M3 0h6v1h-6z m-1 1h1v1h-1z m5 0h2v1h-2z m-6 1h1v1h-1z m5 0h1v1h-1z m2 0h1v1h-1z m-8 1h6v1h-6z m8 0h1v1h-1z m-8 1h1v1h-1z m5 0h1v1h-1z m3 0h1v1h-1z m-8 1h1v1h-1z m5 0h1v1h-1z m3 0h1v1h-1z m-8 1h1v1h-1z m5 0h1v1h-1z m2 0h1v1h-1z m-7 1h1v1h-1z m5 0h2v1h-2z m-5 1h6v1h-6z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "hGYKu",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M3 1h4v1h-4z m-1 1h4v1h-4z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "CM7XQ",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "其他",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "a2ohhy",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "box",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P4bm1v",
+              "name": "自訂分類",
+              "layout": "vertical",
+              "gap": 6,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VfGjZ",
+                  "name": "cat-tag",
+                  "reusable": true,
+                  "width": 27,
+                  "height": 27,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "fX2vL",
+                      "x": 0,
+                      "y": 0,
+                      "name": "K",
+                      "geometry": "M3 1h6v1h-6z m-1 1h1v1h-1z m6 0h1v1h-1z m-7 1h1v1h-1z m7 0h1v1h-1z m-8 1h1v1h-1z m8 0h1v1h-1z m-7 1h1v1h-1z m7 0h1v1h-1z m-6 1h1v1h-1z m6 0h1v1h-1z m-5 1h6v1h-6z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#0C2A1C",
+                      "width": 27,
+                      "height": 27
+                    },
+                    {
+                      "type": "path",
+                      "id": "qSelv",
+                      "x": 0,
+                      "y": 0,
+                      "name": "A",
+                      "geometry": "M3 2h5v1h-5z m-1 1h1v1h-1z m2 0h4v1h-4z m-3 1h7v1h-7z m1 1h6v1h-6z m1 1h5v1h-5z",
+                      "viewBox": [
+                        0,
+                        0,
+                        9,
+                        9
+                      ],
+                      "fill": "#F2C230",
+                      "width": 27,
+                      "height": 27
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "bGbmR",
+                  "name": "Label",
+                  "fill": "$ink",
+                  "content": "自訂分類",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "B7jMO",
+                  "name": "Sprite",
+                  "fill": "$ink-mute",
+                  "content": "tag",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 11,
+                  "fontWeight": "500"
+                }
+              ]
             }
           ]
         }
