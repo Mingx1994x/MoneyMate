@@ -1999,6 +1999,164 @@
         },
         {
           "type": "frame",
+          "id": "KTpdM",
+          "name": "logo-coin-36",
+          "reusable": true,
+          "width": 36,
+          "height": 36,
+          "layout": "none",
+          "children": [
+            {
+              "type": "path",
+              "id": "W1dOL",
+              "x": 0,
+              "y": 0,
+              "name": "K",
+              "geometry": "M6 0h12v1h-12z m0 1h12v1h-12z m-4 1h4v1h-4z m16 0h4v1h-4z m-16 1h4v1h-4z m16 0h4v1h-4z m-16 1h2v1h-2z m18 0h2v1h-2z m-18 1h2v1h-2z m18 0h2v1h-2z m-20 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m5 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h3v1h-3z m4 0h3v1h-3z m10 0h2v1h-2z m-22 1h2v1h-2z m8 0h7v1h-7z m14 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m3 0h1v1h-1z m2 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m3 0h1v1h-1z m2 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m5 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m5 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-20 1h2v1h-2z m18 0h2v1h-2z m-18 1h2v1h-2z m18 0h2v1h-2z m-18 1h4v1h-4z m16 0h4v1h-4z m-16 1h4v1h-4z m16 0h4v1h-4z m-12 1h12v1h-12z m0 1h12v1h-12z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#7A4E0E",
+              "width": 36,
+              "height": 36
+            },
+            {
+              "type": "path",
+              "id": "Sjs78",
+              "x": 0,
+              "y": 0,
+              "name": "Y",
+              "geometry": "M6 2h12v1h-12z m0 1h12v1h-12z m-2 1h2v1h-2z m6 0h10v1h-10z m-6 1h2v1h-2z m6 0h10v1h-10z m-8 1h2v1h-2z m4 0h14v1h-14z m-4 1h2v1h-2z m4 0h14v1h-14z m-4 1h2v1h-2z m4 0h2v1h-2z m4 0h3v1h-3z m5 0h5v1h-5z m-13 1h2v1h-2z m4 0h2v1h-2z m5 0h1v1h-1z m4 0h5v1h-5z m-13 1h2v1h-2z m4 0h2v1h-2z m9 0h5v1h-5z m-13 1h2v1h-2z m4 0h2v1h-2z m4 0h1v1h-1z m2 0h1v1h-1z m3 0h5v1h-5z m-13 1h6v1h-6z m8 0h1v1h-1z m2 0h1v1h-1z m3 0h5v1h-5z m-13 1h6v1h-6z m8 0h3v1h-3z m5 0h5v1h-5z m-13 1h6v1h-6z m8 0h3v1h-3z m5 0h5v1h-5z m-13 1h18v1h-18z m0 1h16v1h-16z m0 1h16v1h-16z m2 1h14v1h-14z m0 1h14v1h-14z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#F2C230",
+              "width": 36,
+              "height": 36
+            },
+            {
+              "type": "path",
+              "id": "oKI7r",
+              "x": 0,
+              "y": 0,
+              "name": "H",
+              "geometry": "M6 4h4v1h-4z m0 1h4v1h-4z m-2 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#FFF2B0",
+              "width": 36,
+              "height": 36
+            },
+            {
+              "type": "path",
+              "id": "i27HI",
+              "x": 0,
+              "y": 0,
+              "name": "D",
+              "geometry": "M20 6h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m-2 1h4v1h-4z m0 1h4v1h-4z m0 1h2v1h-2z m0 1h2v1h-2z m-12 1h12v1h-12z m0 1h12v1h-12z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#C98F1C",
+              "width": 36,
+              "height": 36
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GfXC6",
+          "name": "logo-coin-72",
+          "reusable": true,
+          "width": 72,
+          "height": 72,
+          "layout": "none",
+          "children": [
+            {
+              "type": "path",
+              "id": "Y3rH1n",
+              "x": 0,
+              "y": 0,
+              "name": "K",
+              "geometry": "M6 0h12v1h-12z m0 1h12v1h-12z m-4 1h4v1h-4z m16 0h4v1h-4z m-16 1h4v1h-4z m16 0h4v1h-4z m-16 1h2v1h-2z m18 0h2v1h-2z m-18 1h2v1h-2z m18 0h2v1h-2z m-20 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m5 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h3v1h-3z m4 0h3v1h-3z m10 0h2v1h-2z m-22 1h2v1h-2z m8 0h7v1h-7z m14 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m3 0h1v1h-1z m2 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m3 0h1v1h-1z m2 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m5 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m8 0h2v1h-2z m5 0h2v1h-2z m9 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-22 1h2v1h-2z m22 0h2v1h-2z m-20 1h2v1h-2z m18 0h2v1h-2z m-18 1h2v1h-2z m18 0h2v1h-2z m-18 1h4v1h-4z m16 0h4v1h-4z m-16 1h4v1h-4z m16 0h4v1h-4z m-12 1h12v1h-12z m0 1h12v1h-12z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#7A4E0E",
+              "width": 72,
+              "height": 72
+            },
+            {
+              "type": "path",
+              "id": "bnpLn",
+              "x": 0,
+              "y": 0,
+              "name": "Y",
+              "geometry": "M6 2h12v1h-12z m0 1h12v1h-12z m-2 1h2v1h-2z m6 0h10v1h-10z m-6 1h2v1h-2z m6 0h10v1h-10z m-8 1h2v1h-2z m4 0h14v1h-14z m-4 1h2v1h-2z m4 0h14v1h-14z m-4 1h2v1h-2z m4 0h2v1h-2z m4 0h3v1h-3z m5 0h5v1h-5z m-13 1h2v1h-2z m4 0h2v1h-2z m5 0h1v1h-1z m4 0h5v1h-5z m-13 1h2v1h-2z m4 0h2v1h-2z m9 0h5v1h-5z m-13 1h2v1h-2z m4 0h2v1h-2z m4 0h1v1h-1z m2 0h1v1h-1z m3 0h5v1h-5z m-13 1h6v1h-6z m8 0h1v1h-1z m2 0h1v1h-1z m3 0h5v1h-5z m-13 1h6v1h-6z m8 0h3v1h-3z m5 0h5v1h-5z m-13 1h6v1h-6z m8 0h3v1h-3z m5 0h5v1h-5z m-13 1h18v1h-18z m0 1h16v1h-16z m0 1h16v1h-16z m2 1h14v1h-14z m0 1h14v1h-14z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#F2C230",
+              "width": 72,
+              "height": 72
+            },
+            {
+              "type": "path",
+              "id": "vZ8r6",
+              "x": 0,
+              "y": 0,
+              "name": "H",
+              "geometry": "M6 4h4v1h-4z m0 1h4v1h-4z m-2 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#FFF2B0",
+              "width": 72,
+              "height": 72
+            },
+            {
+              "type": "path",
+              "id": "J9KYWv",
+              "x": 0,
+              "y": 0,
+              "name": "D",
+              "geometry": "M20 6h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m0 1h2v1h-2z m-2 1h4v1h-4z m0 1h4v1h-4z m0 1h2v1h-2z m0 1h2v1h-2z m-12 1h12v1h-12z m0 1h12v1h-12z",
+              "viewBox": [
+                0,
+                0,
+                24,
+                24
+              ],
+              "fill": "#C98F1C",
+              "width": 72,
+              "height": 72
+            }
+          ]
+        },
+        {
+          "type": "frame",
           "id": "Z30tf",
           "name": "Sidebar",
           "reusable": true,
@@ -7417,10 +7575,10 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "ZhAch",
+                  "id": "Jt6p3",
                   "type": "ref",
-                  "ref": "o3Z2V",
-                  "name": "Coin"
+                  "ref": "KTpdM",
+                  "name": "Logo"
                 },
                 {
                   "type": "text",
@@ -19572,10 +19730,10 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "j86F1",
+                  "id": "CmTzD",
                   "type": "ref",
-                  "ref": "hDCet",
-                  "name": "Coin"
+                  "ref": "GfXC6",
+                  "name": "Logo"
                 },
                 {
                   "type": "text",
@@ -28899,10 +29057,10 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "R1H6IQ",
+                  "id": "T4P3tE",
                   "type": "ref",
-                  "ref": "o3Z2V",
-                  "name": "Coin"
+                  "ref": "KTpdM",
+                  "name": "Logo"
                 },
                 {
                   "type": "text",
@@ -33154,10 +33312,10 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "P0krl",
+                  "id": "PJbDt",
                   "type": "ref",
-                  "ref": "hDCet",
-                  "name": "Coin"
+                  "ref": "GfXC6",
+                  "name": "Logo"
                 },
                 {
                   "type": "text",

@@ -59,7 +59,7 @@ async function resetAll() {
     <!-- 桌面側欄 -->
     <aside class="notch fixed top-4 bottom-4 left-4 z-30 hidden w-[248px] flex-col border-[3px] border-forest-deep bg-forest shadow-[inset_0_0_0_3px_var(--color-forest-line)] md:flex">
       <NuxtLink to="/" class="flex flex-col items-center gap-3 px-5 pt-7 pb-6 text-on-dark">
-        <PixelIcon name="coin" :size="56" />
+        <PixelIcon name="logo" :size="60" />
         <span class="font-logo text-lg font-bold tracking-[0.2em] uppercase">MoneyMate</span>
       </NuxtLink>
       <nav class="flex flex-col gap-1.5 px-4">
@@ -89,7 +89,7 @@ async function resetAll() {
     <!-- 手機頂部 -->
     <header class="sticky top-0 z-30 flex items-center justify-between border-b-[3px] border-forest-deep bg-parchment/95 px-4 py-2.5 backdrop-blur md:hidden">
       <NuxtLink to="/" class="text-ink">
-        <AppLogo :size="28" wordmark class="text-[15px] uppercase" />
+        <AppLogo :size="36" wordmark class="text-[15px] uppercase" />
       </NuxtLink>
       <div class="flex items-center gap-1">
         <NuxtLink to="/loans" class="px-2 py-1 text-sm font-black" :class="isActive('/loans') ? 'text-moss underline underline-offset-4' : 'text-ink-soft'">貸款</NuxtLink>

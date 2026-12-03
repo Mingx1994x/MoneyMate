@@ -1,5 +1,5 @@
 /**
- * 像素圖示（docs/design/design_pixel-theme.pen 的 Sprites；funnel 取自交易頁的「進階篩選」按鈕）。
+ * 像素圖示（docs/design/design_pixel-theme.pen 的 Sprites；logo 取自 Components 的 Logo Coin，funnel 取自交易頁的「進階篩選」按鈕）。
  * 每個圖示是幾層顏色的像素路徑；fill 寫 'currentColor' 的那層跟著文字顏色，'accent' 那層用 PixelIcon 的 accent（預設金幣色）。
  */
 export type PixelLayer = { d: string; fill: string }
@@ -16,6 +16,18 @@ export const PIXEL_SPRITES = {
       { fill: COIN, d: 'M3 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-6 1h1v1h-1z m3 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-8 1h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-8 1h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-8 1h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-8 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-8 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m2 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-8 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-6 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z' },
       { fill: '#FFF2B0', d: 'M3 2h1v1h-1z m1 0h1v1h-1z m-2 1h1v1h-1z m0 1h1v1h-1z m0 1h1v1h-1z' },
       { fill: '#C98F1C', d: 'M6 3h1v1h-1z m4 0h1v1h-1z m-4 1h1v1h-1z m4 0h1v1h-1z m-4 1h1v1h-1z m4 0h1v1h-1z m-4 1h1v1h-1z m4 0h1v1h-1z m-4 1h1v1h-1z m4 0h1v1h-1z m-1 1h1v1h-1z m1 0h1v1h-1z m-1 1h1v1h-1z m-6 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z' },
+    ],
+  },
+  // Logo：設計稿 Components 的 Logo Coin（coin-blank 加上 Press Start 2P 的「M」）。
+  // M 的像素比金幣細一半，所以把金幣每格放大成 2×2，整張是 24×24；public/favicon.svg 是同一張圖
+  logo: {
+    w: 24,
+    h: 24,
+    layers: [
+      { fill: '#7A4E0E', d: 'M6 0h12v1h-12z M6 1h12v1h-12z M2 2h4v1h-4z M18 2h4v1h-4z M2 3h4v1h-4z M18 3h4v1h-4z M2 4h2v1h-2z M20 4h2v1h-2z M2 5h2v1h-2z M20 5h2v1h-2z M0 6h2v1h-2z M22 6h2v1h-2z M0 7h2v1h-2z M22 7h2v1h-2z M0 8h2v1h-2z M8 8h2v1h-2z M13 8h2v1h-2z M22 8h2v1h-2z M0 9h2v1h-2z M8 9h3v1h-3z M12 9h3v1h-3z M22 9h2v1h-2z M0 10h2v1h-2z M8 10h7v1h-7z M22 10h2v1h-2z M0 11h2v1h-2z M8 11h2v1h-2z M11 11h1v1h-1z M13 11h2v1h-2z M22 11h2v1h-2z M0 12h2v1h-2z M8 12h2v1h-2z M11 12h1v1h-1z M13 12h2v1h-2z M22 12h2v1h-2z M0 13h2v1h-2z M8 13h2v1h-2z M13 13h2v1h-2z M22 13h2v1h-2z M0 14h2v1h-2z M8 14h2v1h-2z M13 14h2v1h-2z M22 14h2v1h-2z M0 15h2v1h-2z M22 15h2v1h-2z M0 16h2v1h-2z M22 16h2v1h-2z M0 17h2v1h-2z M22 17h2v1h-2z M2 18h2v1h-2z M20 18h2v1h-2z M2 19h2v1h-2z M20 19h2v1h-2z M2 20h4v1h-4z M18 20h4v1h-4z M2 21h4v1h-4z M18 21h4v1h-4z M6 22h12v1h-12z M6 23h12v1h-12z' },
+      { fill: '#F2C230', d: 'M6 2h12v1h-12z M6 3h12v1h-12z M4 4h2v1h-2z M10 4h10v1h-10z M4 5h2v1h-2z M10 5h10v1h-10z M2 6h2v1h-2z M6 6h14v1h-14z M2 7h2v1h-2z M6 7h14v1h-14z M2 8h2v1h-2z M6 8h2v1h-2z M10 8h3v1h-3z M15 8h5v1h-5z M2 9h2v1h-2z M6 9h2v1h-2z M11 9h1v1h-1z M15 9h5v1h-5z M2 10h2v1h-2z M6 10h2v1h-2z M15 10h5v1h-5z M2 11h2v1h-2z M6 11h2v1h-2z M10 11h1v1h-1z M12 11h1v1h-1z M15 11h5v1h-5z M2 12h6v1h-6z M10 12h1v1h-1z M12 12h1v1h-1z M15 12h5v1h-5z M2 13h6v1h-6z M10 13h3v1h-3z M15 13h5v1h-5z M2 14h6v1h-6z M10 14h3v1h-3z M15 14h5v1h-5z M2 15h18v1h-18z M2 16h16v1h-16z M2 17h16v1h-16z M4 18h14v1h-14z M4 19h14v1h-14z' },
+      { fill: '#FFF2B0', d: 'M6 4h4v1h-4z M6 5h4v1h-4z M4 6h2v1h-2z M4 7h2v1h-2z M4 8h2v1h-2z M4 9h2v1h-2z M4 10h2v1h-2z M4 11h2v1h-2z' },
+      { fill: '#C98F1C', d: 'M20 6h2v1h-2z M20 7h2v1h-2z M20 8h2v1h-2z M20 9h2v1h-2z M20 10h2v1h-2z M20 11h2v1h-2z M20 12h2v1h-2z M20 13h2v1h-2z M20 14h2v1h-2z M20 15h2v1h-2z M18 16h4v1h-4z M18 17h4v1h-4z M18 18h2v1h-2z M18 19h2v1h-2z M6 20h12v1h-12z M6 21h12v1h-12z' },
     ],
   },
   home: {

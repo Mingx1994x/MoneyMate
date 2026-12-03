@@ -14,7 +14,7 @@
 
     <div class="relative mb-8 flex flex-col items-center gap-3">
       <div class="flex items-center gap-3 sm:gap-4">
-        <PixelIcon name="coin" :size="48" />
+        <PixelIcon name="logo" :size="48" />
         <span class="font-logo text-3xl font-bold tracking-wider text-ink uppercase [text-shadow:3px_3px_0_var(--color-sprout)] sm:text-5xl">MoneyMate</span>
       </div>
       <p class="text-sm font-bold text-ink-soft sm:text-base">記帳、繳帳單，一站一站走到財富自由</p>
