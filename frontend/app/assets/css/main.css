@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /*
- * 像素風主題（docs/design/design_drafts_2.pen，組內投票選定）。
+ * 像素風主題（docs/design/design_pixel-theme.pen，組內投票選定）。
  * 深綠側欄、羊皮紙底、金幣與寶石、雙層像素框；中文用 Noto Sans TC，數字用 Jersey 15，Logo 用 Silkscreen。
  *
  * 色盤對應：頁面原本用 Tailwind 的 slate／brand／rose／amber／emerald，這裡直接把這幾組色盤換成設計稿的顏色，
- * 沒有改寫的頁面（例如交易列表頁）也會一起換成新風格。
+ * 沒有改寫的元件（例如記帳表單）也會一起換成新風格。
  *   slate   → 墨綠中性色（文字、分隔線、淡底）
  *   brand   → 苔綠（連結、進度條）
  *   rose    → 番茄紅（錯誤、逾期、支出）

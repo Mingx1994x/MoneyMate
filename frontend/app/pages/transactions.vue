@@ -6,12 +6,13 @@
  * - 版面（D-A-010）：類型用分頁標籤；分類、帳戶放上方；起日、迄日收進「進階篩選」，有日期條件時按鈕上有數字、收合時顯示日期摘要
  * - 篩選條件與頁碼放在網址上，重新整理、分享連結都保留
  * - 帳單產生的交易隱藏修改／刪除（§16.5）；轉出或轉入帳戶已停用的交易也隱藏（§15.11、AC-26）
+ * - 樣式依像素風設計稿（docs/design/design_pixel-theme.pen 的 Transactions / Desktop）
  */
 import { errorText } from '~/lib/api-error'
 import { formatDate, todayTaipei } from '~/lib/date'
 import { formatMoney } from '~/lib/money'
 import type { Paginated, Transaction, TransactionType } from '~/types/api'
-import { CATEGORY_ICON, TX_TYPE_LABEL } from '~/utils/labels'
+import { TX_TYPE_LABEL } from '~/utils/labels'
 
 const api = useApi()
 const route = useRoute()
@@ -86,7 +87,8 @@ watch(
 )
 const filterCategories = computed(() => (categories.data.value ?? []).filter((c) => !filters.value.transactionType || c.type === filters.value.transactionType))
 const hasFilter = computed(() => Object.values(filters.value).some(Boolean))
-const categoryCode = (id: string | null) => (categories.data.value ?? []).find((c) => c.id === id)?.code ?? ''
+/** 分類方塊的字：分類名稱的第一個字（設計稿；自訂分類也適用）。用展開運算子，第一個字是 emoji 時不會被切半 */
+const categoryChar = (t: Transaction) => [...categoryName(t.categoryId)][0] ?? ''
 
 /** 轉出或轉入帳戶已停用：這筆交易不能修改或刪除（§15.11、AC-26） */
 const touchesInactiveAccount = (t: Transaction) =>
@@ -148,8 +150,12 @@ async function remove(t: Transaction) {
   }
 }
 
+// 設計稿：收入苔綠、支出番茄紅、轉帳墨綠；分類方塊的底色也依類型
 function amountClass(t: Transaction) {
-  return t.transactionType === 'income' ? 'text-emerald-700' : t.transactionType === 'expense' ? 'text-slate-900' : 'text-sky-700'
+  return t.transactionType === 'income' ? 'text-moss' : t.transactionType === 'expense' ? 'text-tomato' : 'text-ink'
+}
+function tileClass(t: Transaction) {
+  return t.transactionType === 'income' ? 'bg-mint' : t.transactionType === 'expense' ? 'bg-coin-soft' : 'bg-paper'
 }
 </script>
 
@@ -162,8 +168,8 @@ function amountClass(t: Transaction) {
     </PageHeader>
 
     <!-- 篩選（D-A-010）：分類、帳戶、進階篩選；類型的分頁標籤在下面列表卡片的最上方 -->
-    <div class="card mb-4 p-4">
-      <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+    <div class="card mb-5 px-6 pt-[18px] pb-5">
+      <div class="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <AppField label="分類" for="f-cat">
           <!-- 轉帳沒有分類：提示寫在選單裡，不另外加一行字，三個欄位才會對齊 -->
           <select id="f-cat" v-model="filters.categoryId" class="field-input" :disabled="filters.transactionType === 'transfer'">
@@ -185,17 +191,15 @@ function amountClass(t: Transaction) {
             aria-controls="advanced-filters"
             @click="advancedOpen = !showAdvanced"
           >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 5h18l-7 8v6l-4-2v-4z" />
-            </svg>
+            <PixelIcon name="funnel" :size="15" />
             進階篩選
-            <span v-if="dateFilterCount > 0" class="num rounded-full bg-brand-700 px-1.5 text-xs leading-5 text-white" :aria-label="`已設定 ${dateFilterCount} 個日期條件`">{{ dateFilterCount }}</span>
+            <span v-if="dateFilterCount > 0" class="bg-forest-deep px-1.5 font-pixel text-base leading-5 text-coin" :aria-label="`已設定 ${dateFilterCount} 個日期條件`">{{ dateFilterCount }}</span>
           </AppButton>
           <AppButton v-if="hasFilter" variant="ghost" class="text-brand-700" @click="clearFilters">清除篩選</AppButton>
         </div>
       </div>
 
-      <div v-if="showAdvanced" id="advanced-filters" class="mt-3 grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
+      <div v-if="showAdvanced" id="advanced-filters" class="mt-4 grid gap-3 border-2 border-dash bg-slate-50 p-3 sm:grid-cols-2">
         <AppField label="起日" for="f-from"><input id="f-from" v-model="filters.dateFrom" type="date" class="field-input"></AppField>
         <AppField label="迄日" for="f-to" :error="dateRangeError">
           <input id="f-to" v-model="filters.dateTo" type="date" class="field-input" :min="filters.dateFrom || undefined" :aria-invalid="!!dateRangeError || undefined">
@@ -204,13 +208,14 @@ function amountClass(t: Transaction) {
       <!-- 收合時仍看得出有日期條件 -->
       <p v-else-if="dateFilterCount > 0" class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
         <span>日期：<span class="num">{{ dateSummary }}</span></span>
-        <button type="button" class="font-semibold text-brand-700 hover:underline" @click="clearDates">清除日期</button>
+        <button type="button" class="font-black text-brand-700 hover:underline" @click="clearDates">清除日期</button>
       </p>
     </div>
 
-    <div class="card overflow-hidden">
-      <!-- 類型的分頁標籤（D-A-010）：放在列表卡片最上方，切換的內容是下面的列表 -->
-      <div role="tablist" aria-label="交易類型" class="flex border-b border-slate-200">
+    <div class="card px-4 pt-1 pb-4 sm:px-6">
+      <!-- 類型的分頁標籤（D-A-010）：放在列表卡片最上方，切換的內容是下面的列表。
+           選中的分頁：前面一個金幣小方塊、下面 5px 深綠線，蓋住整排的淺色底線 -->
+      <div role="tablist" aria-label="交易類型" class="flex border-b-[3px] border-dash">
         <button
           v-for="(tab, i) in TYPE_TABS"
           :id="`tx-tab-${tab.value || 'all'}`"
@@ -221,11 +226,12 @@ function amountClass(t: Transaction) {
           :aria-selected="filters.transactionType === tab.value"
           :tabindex="filters.transactionType === tab.value ? 0 : -1"
           aria-controls="tx-list"
-          class="-mb-px flex-1 border-b-2 px-2 pt-3 pb-2.5 text-sm font-semibold transition"
-          :class="filters.transactionType === tab.value ? 'border-brand-700 text-brand-800' : 'border-transparent text-slate-500 hover:text-slate-700'"
+          class="-mb-[3px] flex flex-1 items-center justify-center gap-2 border-b-[5px] px-1 pt-2.5 pb-[13px] text-base transition"
+          :class="filters.transactionType === tab.value ? 'border-forest-deep font-black text-ink' : 'border-transparent font-bold text-ink-mute hover:text-ink-soft'"
           @click="selectType(tab.value)"
           @keydown="onTabKeydown($event, i)"
         >
+          <span v-if="filters.transactionType === tab.value" class="h-2 w-2 shrink-0 bg-coin" aria-hidden="true" />
           {{ tab.label }}
         </button>
       </div>
@@ -241,47 +247,50 @@ function amountClass(t: Transaction) {
           :empty-text="hasFilter ? '試試調整篩選條件' : '按右下角的「＋」記下第一筆'"
           @retry="result.reload"
         >
-          <ul class="divide-y divide-slate-100">
-            <li v-for="t in result.data.value!.items" :key="t.id" class="flex items-center gap-3 px-4 py-3">
-              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg">
-                {{ t.transactionType === 'transfer' ? '🔁' : CATEGORY_ICON[categoryCode(t.categoryId)] ?? '•' }}
+          <ul class="divide-y-2 divide-dashed divide-dash">
+            <li v-for="t in result.data.value!.items" :key="t.id" class="flex flex-wrap items-center gap-x-3.5 gap-y-1 py-3 sm:flex-nowrap">
+              <!-- 分類方塊：分類名稱的第一個字，轉帳用交換圖示 -->
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-forest-deep text-[17px] font-black text-ink" :class="tileClass(t)" aria-hidden="true">
+                <PixelIcon v-if="t.transactionType === 'transfer'" name="swap" :size="27" accent="#B9861F" />
+                <template v-else>{{ categoryChar(t) }}</template>
               </div>
               <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-medium text-slate-900">{{ t.transactionType === 'transfer' ? '轉帳' : categoryName(t.categoryId) }}</span>
-                  <AppBadge v-if="t.isBillGenerated" tone="violet">帳單</AppBadge>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-ink">{{ t.transactionType === 'transfer' ? '轉帳' : categoryName(t.categoryId) }}</span>
+                  <AppBadge v-if="t.isBillGenerated" tone="blue">帳單</AppBadge>
                   <AppBadge v-if="t.transactionDate > today" tone="amber">未來</AppBadge>
                 </div>
-                <p class="truncate text-xs text-slate-500">
+                <p class="mt-0.5 truncate text-[13px] font-medium text-ink-mute">
                   {{ formatDate(t.transactionDate) }} ·
                   {{ t.transactionType === 'transfer' ? `${accountName(t.accountId)} → ${accountName(t.toAccountId)}` : accountName(t.accountId) }}
                   <template v-if="t.note"> · {{ t.note }}</template>
                 </p>
               </div>
-              <p class="num shrink-0 text-right font-bold" :class="amountClass(t)">
+              <p class="shrink-0 text-right font-pixel text-2xl leading-none sm:text-[28px]" :class="amountClass(t)">
                 {{ t.transactionType === 'income' ? '+' : t.transactionType === 'expense' ? '−' : '' }}{{ formatMoney(t.amount) }}
               </p>
-              <div class="flex shrink-0 gap-0.5">
+              <!-- 固定寬度，金額才會對齊；手機上換到下一行靠右 -->
+              <div class="flex w-full shrink-0 items-center justify-end gap-0.5 sm:w-[116px]">
                 <!-- 帳單產生的交易：到帳單頁修改或取消繳費（§16.5） -->
-                <NuxtLink v-if="t.isBillGenerated" to="/bills" class="px-2 py-1 text-xs text-slate-400 hover:text-brand-700">到帳單頁</NuxtLink>
+                <NuxtLink v-if="t.isBillGenerated" to="/bills" class="px-2.5 py-1.5 text-sm font-bold text-ink-mute hover:text-ink">到帳單頁 →</NuxtLink>
                 <!-- 帳戶已停用：不能修改或刪除，要先到帳戶頁重新啟用（§15.11、AC-26） -->
                 <span
                   v-else-if="touchesInactiveAccount(t)"
-                  class="px-2 py-1 text-xs text-slate-400"
+                  class="px-2.5 py-1.5 text-sm font-bold text-ink-mute"
                   title="這筆交易的帳戶已停用，重新啟用帳戶後才能修改或刪除"
                 >帳戶已停用</span>
                 <template v-else>
                   <AppButton size="sm" variant="ghost" :aria-label="`編輯 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="editing = t">編輯</AppButton>
-                  <AppButton size="sm" variant="ghost" class="text-rose-600" :aria-label="`刪除 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="remove(t)">刪除</AppButton>
+                  <AppButton size="sm" variant="ghost" class="text-tomato" :aria-label="`刪除 ${formatDate(t.transactionDate)} ${formatMoney(t.amount)}`" @click="remove(t)">刪除</AppButton>
                 </template>
               </div>
             </li>
           </ul>
-          <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-sm">
-            <span class="text-slate-500">共 {{ result.data.value!.total }} 筆</span>
-            <div v-if="pages > 1" class="flex items-center gap-2">
+          <div class="flex items-center justify-between border-t-[3px] border-forest-deep pt-3.5 text-sm">
+            <span class="font-bold text-ink-soft">共 {{ result.data.value!.total }} 筆</span>
+            <div v-if="pages > 1" class="flex items-center gap-3.5">
               <AppButton size="sm" variant="secondary" :disabled="page <= 1" @click="page--">上一頁</AppButton>
-              <span class="num">{{ page }} / {{ pages }}</span>
+              <span class="font-pixel text-[22px] leading-none">{{ page }} / {{ pages }}</span>
               <AppButton size="sm" variant="secondary" :disabled="page >= pages" @click="page++">下一頁</AppButton>
             </div>
           </div>

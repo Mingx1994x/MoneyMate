@@ -1,5 +1,5 @@
 /**
- * 像素圖示（docs/design/design_drafts_2.pen 的 Sprites）。
+ * 像素圖示（docs/design/design_pixel-theme.pen 的 Sprites；funnel 取自交易頁的「進階篩選」按鈕）。
  * 每個圖示是幾層顏色的像素路徑；fill 寫 'currentColor' 的那層跟著文字顏色，'accent' 那層用 PixelIcon 的 accent（預設金幣色）。
  */
 export type PixelLayer = { d: string; fill: string }
@@ -129,6 +129,11 @@ export const PIXEL_SPRITES = {
     w: 7,
     h: 7,
     layers: [{ fill: COIN, d: 'M3 0h1v1h-1z m0 1h1v1h-1z m-1 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-4 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-4 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-1 1h1v1h-1z m0 1h1v1h-1z' }],
+  },
+  funnel: {
+    w: 12,
+    h: 11,
+    layers: [{ fill: 'currentColor', d: 'M0 0h12v2h-12z m2 2h8v2h-8z m2 2h4v2h-4z m1 2h2v5h-2z' }],
   },
   gemGreen: {
     w: 11,
