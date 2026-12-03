@@ -49,7 +49,7 @@ async function resetAll() {
 </script>
 
 <template>
-  <div class="min-h-screen pb-32 md:pb-0">
+  <div class="flex min-h-screen flex-col pb-32 md:pb-0">
     <!-- Demo 提示 -->
     <div v-if="isMock" class="bg-forest-deep px-4 py-1.5 text-center text-xs text-on-dark md:pl-[280px]">
       Demo 版：還沒連後端，資料只存在<strong>你自己的瀏覽器</strong>裡。
@@ -98,12 +98,32 @@ async function resetAll() {
       </div>
     </header>
 
-    <main class="relative md:pl-[280px]">
-      <!-- 背景漂浮的像素道具（裝飾） -->
+    <main class="relative flex-1 md:pl-[280px]">
+      <!--
+        背景漂浮的像素道具（裝飾，1024px 以上才顯示）。排在內容前面、沒有 z-index，所以一定在內容底下。
+        main 至少跟視窗一樣高，資料少的頁面道具也會在畫面裡；內容區底部留了 112px，下方兩組不會壓到內容。
+      -->
+      <!-- 右上角：標題旁 -->
       <div class="pointer-events-none absolute top-4 right-[24%] hidden gap-10 opacity-60 lg:flex" aria-hidden="true">
         <PixelIcon name="gemSky" :size="56" class="animate-float" />
         <PixelIcon name="sparkle" :size="21" class="mt-12 animate-float [animation-delay:-3s]" />
         <PixelIcon name="coin" :size="36" class="animate-float [animation-delay:-6s]" />
+      </div>
+      <!-- 中間：60% 的高度（避開置中的空白狀態文字），水平在內容區中線左邊（右緣對齊內容區 42% 的位置） -->
+      <div class="pointer-events-none absolute top-[60%] right-[calc((100%-280px)*0.58)] hidden -translate-y-1/2 items-end gap-10 opacity-60 lg:flex" aria-hidden="true">
+        <PixelIcon name="gemGreen" :size="55" class="animate-float [animation-delay:-4s]" />
+        <PixelIcon name="sparkle" :size="35" class="mb-14 animate-float [animation-delay:-7s]" />
+        <PixelIcon name="heart" :size="45" class="-mb-5 animate-float [animation-delay:-1s]" />
+      </div>
+      <!-- 左下：側欄右邊 -->
+      <div class="pointer-events-none absolute bottom-3 left-[304px] hidden items-end gap-10 opacity-60 lg:flex" aria-hidden="true">
+        <PixelIcon name="coin" :size="60" class="animate-float [animation-delay:-8s]" />
+        <PixelIcon name="gemRed" :size="44" class="mb-10 animate-float [animation-delay:-3s]" />
+      </div>
+      <!-- 右下：右緣離視窗 160px，跟右下角的「記一筆」（右邊 32px、寬 80px）至少隔 48px -->
+      <div class="pointer-events-none absolute right-40 bottom-8 hidden items-end gap-10 opacity-60 lg:flex" aria-hidden="true">
+        <PixelIcon name="sparkle" :size="21" class="mb-8 animate-float [animation-delay:-2s]" />
+        <PixelIcon name="coin" :size="36" class="animate-float [animation-delay:-5s]" />
       </div>
       <div class="relative mx-auto max-w-6xl px-4 py-6 md:px-6 md:pt-8 md:pb-28">
         <slot />

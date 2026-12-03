@@ -241,6 +241,17 @@ export const PIXEL_SPRITES = {
       { fill: '#3E86BD', d: 'M9 4h1v1h-1z m-1 1h1v1h-1z m-1 1h1v1h-1z m-1 1h1v1h-1z m-1 1h1v1h-1z' },
     ],
   },
+  // 紅寶石：形狀同 gemSky，顏色用番茄紅系（外框取自設計稿 basket-30），版型下方的漂浮道具用
+  gemRed: {
+    w: 11,
+    h: 10,
+    layers: [
+      { fill: '#7A1C14', d: 'M4 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-3 1h1v1h-1z m4 0h1v1h-1z m-5 1h1v1h-1z m6 0h1v1h-1z m-7 1h1v1h-1z m8 0h1v1h-1z m-9 1h1v1h-1z m10 0h1v1h-1z m-9 1h1v1h-1z m8 0h1v1h-1z m-7 1h1v1h-1z m6 0h1v1h-1z m-5 1h1v1h-1z m4 0h1v1h-1z m-3 1h1v1h-1z m2 0h1v1h-1z m-1 1h1v1h-1z' },
+      { fill: '#FDEEEA', d: 'M4 1h1v1h-1z m1 0h1v1h-1z m-2 1h1v1h-1z m-1 1h1v1h-1z' },
+      { fill: '#E0685A', d: 'M6 1h1v1h-1z m-2 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-4 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-7 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-6 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-4 1h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m1 0h1v1h-1z m-2 1h1v1h-1z m1 0h1v1h-1z' },
+      { fill: '#C0342A', d: 'M9 4h1v1h-1z m-1 1h1v1h-1z m-1 1h1v1h-1z m-1 1h1v1h-1z m-1 1h1v1h-1z' },
+    ],
+  },
 } satisfies Record<string, PixelSprite>
 
 export type PixelIconName = keyof typeof PIXEL_SPRITES
