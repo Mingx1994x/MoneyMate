@@ -23,6 +23,52 @@ const NAV: { to: string; label: string; icon: PixelIconName }[] = [
 const MOBILE_NAV = NAV.filter((n) => n.to !== '/goal' && n.to !== '/loans')
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 
+// ---------- 中間那組漂浮道具：碰到內容就隱藏 ----------
+// 中間那組固定在 main 60% 的高度；如果剛好壓在卡片邊緣，會半露在卡片外、浮動時鑽進鑽出。
+// 所以檢查道具範圍（往外多留 16px，往上再加浮動的 10px）裡有沒有「畫得出來」的內容：
+// 有背景、邊框、陰影，或是最底層的元素（文字、圖示、輸入框）。透明的外框、留白不算，空白狀態下方的空間還是會顯示。
+const mainEl = ref<HTMLElement | null>(null)
+const pageEl = ref<HTMLElement | null>(null)
+const midDecorEl = ref<HTMLElement | null>(null)
+const showMidDecor = ref(false)
+const FLOAT_PX = 10 // animate-float 往上浮的距離（main.css）
+const DECOR_GAP_PX = 16
+function isPainted(el: Element) {
+  if (el.childElementCount === 0) return true
+  const cs = getComputedStyle(el)
+  return cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || Number.parseFloat(cs.borderTopWidth) > 0
+    || Number.parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none'
+}
+function checkMidDecor() {
+  const page = pageEl.value
+  const mid = midDecorEl.value
+  if (!page || !mid || !mid.offsetParent) return // 1024px 以下整組不顯示（display: none）
+  // 道具的實際範圍：各個道具的聯集（愛心用負 margin 往下超出外框，所以不能只看外框）
+  const rects = [...mid.children].map((c) => c.getBoundingClientRect())
+  const top = Math.min(...rects.map((r) => r.top)) - FLOAT_PX - DECOR_GAP_PX
+  const bottom = Math.max(...rects.map((r) => r.bottom)) + FLOAT_PX + DECOR_GAP_PX
+  const left = Math.min(...rects.map((r) => r.left)) - DECOR_GAP_PX
+  const right = Math.max(...rects.map((r) => r.right)) + DECOR_GAP_PX
+  for (const el of page.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect()
+    if (!r.width || !r.height || r.bottom <= top || r.top >= bottom || r.right <= left || r.left >= right) continue
+    if (isPainted(el)) {
+      showMidDecor.value = false
+      return
+    }
+  }
+  showMidDecor.value = true
+}
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => {
+  // 內容高度（資料載入、展開收合）和 main 高度（跟著視窗）變了都重新判斷；換頁時高度可能剛好一樣，另外檢查一次
+  resizeObserver = new ResizeObserver(checkMidDecor)
+  for (const el of [pageEl.value, mainEl.value]) if (el) resizeObserver.observe(el)
+  checkMidDecor()
+})
+watch(() => route.fullPath, () => nextTick(checkMidDecor))
+onBeforeUnmount(() => resizeObserver?.disconnect())
+
 // ---------- Demo 工具 ----------
 const toolsOpen = ref(false)
 const failing = ref(false)
@@ -98,7 +144,7 @@ async function resetAll() {
       </div>
     </header>
 
-    <main class="relative flex-1 md:pl-[280px]">
+    <main ref="mainEl" class="relative flex-1 md:pl-[280px]">
       <!--
         背景漂浮的像素道具（裝飾，1024px 以上才顯示）。排在內容前面、沒有 z-index，所以一定在內容底下。
         main 至少跟視窗一樣高，資料少的頁面道具也會在畫面裡；內容區底部留了 112px，下方兩組不會壓到內容。
@@ -109,8 +155,13 @@ async function resetAll() {
         <PixelIcon name="sparkle" :size="21" class="mt-12 animate-float [animation-delay:-3s]" />
         <PixelIcon name="coin" :size="36" class="animate-float [animation-delay:-6s]" />
       </div>
-      <!-- 中間：60% 的高度（避開置中的空白狀態文字），水平在內容區中線左邊（右緣對齊內容區 42% 的位置） -->
-      <div class="pointer-events-none absolute top-[60%] right-[calc((100%-280px)*0.58)] hidden -translate-y-1/2 items-end gap-10 opacity-60 lg:flex" aria-hidden="true">
+      <!-- 中間：60% 的高度（避開置中的空白狀態文字），水平在內容區中線左邊（右緣對齊內容區 42% 的位置）；內容碰到就淡出（見 checkMidDecor） -->
+      <div
+        ref="midDecorEl"
+        class="pointer-events-none absolute top-[60%] right-[calc((100%-280px)*0.58)] hidden -translate-y-1/2 items-end gap-10 transition-opacity duration-500 lg:flex"
+        :class="showMidDecor ? 'opacity-60' : 'opacity-0'"
+        aria-hidden="true"
+      >
         <PixelIcon name="gemGreen" :size="55" class="animate-float [animation-delay:-4s]" />
         <PixelIcon name="sparkle" :size="35" class="mb-14 animate-float [animation-delay:-7s]" />
         <PixelIcon name="heart" :size="45" class="-mb-5 animate-float [animation-delay:-1s]" />
@@ -125,7 +176,7 @@ async function resetAll() {
         <PixelIcon name="sparkle" :size="21" class="mb-8 animate-float [animation-delay:-2s]" />
         <PixelIcon name="coin" :size="36" class="animate-float [animation-delay:-5s]" />
       </div>
-      <div class="relative mx-auto max-w-6xl px-4 py-6 md:px-6 md:pt-8 md:pb-28">
+      <div ref="pageEl" class="relative mx-auto max-w-6xl px-4 py-6 md:px-6 md:pt-8 md:pb-28">
         <slot />
       </div>
     </main>
