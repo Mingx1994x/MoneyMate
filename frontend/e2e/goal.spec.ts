@@ -15,7 +15,9 @@ test('AC-16、AC-27：目標進度、里程碑、缺出生年只問出生年', a
 
   // AC-16：目前 250,000 → 2.1%；第 1 站已達成，第 2 站「再存 750,000」
   await expect(page.getByText('目前 NT$250,000')).toBeVisible()
-  await expect(page.getByText('2.1%', { exact: true })).toBeVisible()
+  // 百分比前面可能有說明文字（例如「已完成 2.1%」），所以比對「以 2.1% 結尾」的那段文字；
+  // 第一屏的「目標進度 2.1%（25 萬…）」結尾不是 %，不會被抓到
+  await expect(page.getByText(/(^|\s)2\.1%$/)).toBeVisible()
   await expect(page.getByText('目標 1,200 萬')).toBeVisible()
   await expect(page.getByText('第 2 站：第一桶金')).toBeVisible()
   await expect(page.getByText('再存 NT$750,000')).toBeVisible()

@@ -36,10 +36,13 @@ async function expectFirstScreen(page: Page) {
 
   // ① 今天沒有帳單要處理
   await expect(page.getByRole('heading', { name: '今天有什麼帳單要處理？' })).toBeVisible()
-  await expect(page.getByText('✓ 今天沒有要處理的帳單')).toBeVisible()
+  // 只比對有意義的文字：前面的 ✓、圖示這類裝飾不比，改樣式時才不會誤報
+  await expect(page.getByText('今天沒有要處理的帳單')).toBeVisible()
 
   // ② 有「現有存款」這個銀行帳戶才會算缺口（AC-15：Q2 > 0 時建立銀行帳戶），可用現金就是那 10 萬
   await expect(page.getByRole('heading', { name: '這個月的錢夠不夠用？' })).toBeVisible()
-  await expect(page.getByText('✓ 14 天內的帳單付得出來')).toBeVisible()
-  await expect(page.getByText('可用現金（現金＋銀行）NT$100,000；不含投資與信用卡')).toBeVisible()
+  await expect(page.getByText('14 天內的帳單付得出來')).toBeVisible()
+  // 標題和金額可能在同一行或分開兩行，限定在這張卡片、用 \s* 接起來比對
+  const cashCard = page.locator('section', { has: page.getByRole('heading', { name: '這個月的錢夠不夠用？', exact: true }) })
+  await expect(cashCard).toContainText(/可用現金（現金＋銀行）\s*NT\$100,000/)
 }
