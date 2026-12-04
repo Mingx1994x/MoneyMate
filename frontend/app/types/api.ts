@@ -59,6 +59,8 @@ export type NextStep = Schemas['DashboardNextStepDto']
 export type DashboardSection = Schemas['DashboardSection']
 export type DashboardSummary = Schemas['DashboardSummaryResponseDto']
 export type DashboardBlock = Schemas['DashboardBlock']
+export type DashboardTrendMonth = Schemas['DashboardTrendMonthDto']
+export type DashboardTrend = Schemas['DashboardTrendResponseDto']
 export type DashboardLayout = Schemas['DashboardLayoutResponseDto']
 export type UpdateDashboardLayoutBody = Schemas['UpdateDashboardLayoutDto']
 

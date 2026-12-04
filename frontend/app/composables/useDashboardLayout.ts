@@ -26,7 +26,7 @@ export const DASHBOARD_BLOCKS: DashboardBlockDef[] = [
   { code: 'net-worth', label: '淨資產', group: 'report', ready: true },
   { code: 'upcoming-bills', label: '14 天內與逾期帳單', group: 'report', ready: true },
   { code: 'loans', label: '貸款', group: 'report', ready: true },
-  { code: 'trend', label: '月收支趨勢圖', group: 'report', ready: false },
+  { code: 'trend', label: '月收支趨勢圖', group: 'report', ready: true },
 ]
 
 export function useDashboardLayout() {

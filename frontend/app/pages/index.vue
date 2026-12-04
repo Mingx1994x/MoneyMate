@@ -215,6 +215,11 @@ const todayBills = computed(() => [
         </section>
         </DashboardBlock>
 
+        <!-- 月收支趨勢圖（#114、D-A-005）：最近 6 個完整月，自己載資料，出錯只影響這個區塊 -->
+        <DashboardBlock code="trend" class="mb-4">
+          <DashboardTrendBlock />
+        </DashboardBlock>
+
         <!-- 帳戶合計、淨資產。淨資產要扣貸款，貸款區塊還沒完成時後端回 null -->
         <!-- 帳戶合計、淨資產可以分別隱藏；兩個都顯示時並排，只剩一個時佔滿整行 -->
         <div
