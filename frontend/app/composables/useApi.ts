@@ -1,5 +1,6 @@
 import { ApiError, type ErrorDetail } from '~/lib/api-error'
 import { mockRequest } from '~/mock/client'
+import { USER_STATE_KEYS } from '~/composables/useAuth'
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 type Query = Record<string, string | number | boolean | null | undefined>
@@ -38,6 +39,7 @@ export function useApi() {
       if (err.statusCode === 401 && !path.startsWith('/auth/login')) {
         token.value = null
         me.value = null
+        clearNuxtState(USER_STATE_KEYS)
         if (route.path !== '/login') await nuxtApp.runWithContext(() => navigateTo('/login'))
       }
       throw err

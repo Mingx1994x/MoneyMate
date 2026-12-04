@@ -31,6 +31,7 @@ export const DASHBOARD_BLOCKS: DashboardBlockDef[] = [
 
 export function useDashboardLayout() {
   const api = useApi()
+  // 這兩個 key 登出時會清掉（useAuth 的 USER_STATE_KEYS），改名要一起改
   const hidden = useState<DashboardBlock[]>('dashboard-hidden-blocks', () => [])
   const editing = useState('dashboard-layout-editing', () => false)
 
