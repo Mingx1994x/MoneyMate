@@ -88,9 +88,29 @@ const todayBills = computed(() => [
 
 <template>
   <div>
-    <PageHeader title="總覽" :description="data ? `今天 ${formatDateShort(data.today)}` : undefined" />
+    <PageHeader title="總覽" :description="data ? `今天 ${formatDateShort(data.today)}` : undefined">
+      <!-- 編輯版面（#117）：第一屏兩張卡也能隱藏，所以放在頁首最右邊，不放在「報表」標題旁 -->
+      <template #actions>
+        <AppButton v-if="data" :variant="layout.editing.value ? 'primary' : 'soft'" @click="layout.editing.value = !layout.editing.value">
+          {{ layout.editing.value ? '完成' : '編輯版面' }}
+        </AppButton>
+      </template>
+    </PageHeader>
     <StateView :loading="loading" :error="error" :has-data="!!data" @retry="reload">
       <template v-if="data">
+        <!-- 編輯版面：已隱藏的區塊可以加回來；不在編輯時只提示隱藏了幾個。放在頁首按鈕正下方，按了馬上看得到 -->
+        <div v-if="layout.editing.value" class="card card-mint mb-5 p-4 sm:p-5">
+          <p class="text-sm font-bold text-ink-soft">按區塊右上角的「隱藏」收起不需要的區塊；報表至少要留一個，最上面的一句下一步固定顯示。</p>
+          <div v-if="layout.hiddenBlocks.value.length" class="mt-3 flex flex-wrap gap-2">
+            <span class="self-center text-xs font-black text-ink-soft">已隱藏：</span>
+            <AppButton v-for="b in layout.hiddenBlocks.value" :key="b.code" size="sm" variant="secondary" @click="showBlock(b.code)">＋ {{ b.label }}</AppButton>
+          </div>
+        </div>
+        <p v-else-if="layout.hiddenBlocks.value.length" class="mb-4 text-xs font-bold text-ink-mute">
+          已隱藏 {{ layout.hiddenBlocks.value.length }} 個區塊 ·
+          <button type="button" class="font-black text-moss underline underline-offset-2" @click="layout.editing.value = true">顯示回來</button>
+        </p>
+
         <!-- ===== 第一屏：A 負責（PRD 第三節的 3 個問題）===== -->
 
         <!-- ③ 我現在只需要做哪一件事？一句下一步＋1 個大數字（15.5） -->
@@ -179,23 +199,7 @@ const todayBills = computed(() => [
           <span class="h-2.5 w-2.5 shrink-0 bg-coin" aria-hidden="true" />
           <h2 class="text-2xl font-black text-ink">報表</h2>
           <span class="pixel-rule" aria-hidden="true" />
-          <AppButton size="sm" :variant="layout.editing.value ? 'primary' : 'soft'" @click="layout.editing.value = !layout.editing.value">
-            {{ layout.editing.value ? '完成' : '編輯版面' }}
-          </AppButton>
         </div>
-
-        <!-- 編輯版面：已隱藏的區塊可以加回來；不在編輯時只提示隱藏了幾個 -->
-        <div v-if="layout.editing.value" class="card card-mint mb-6 p-4 sm:p-5">
-          <p class="text-sm font-bold text-ink-soft">按區塊右上角的「隱藏」收起不需要的區塊（上面的「今天的帳單」「錢夠不夠用」也可以）；報表至少要留一個，最上面的一句下一步固定顯示。</p>
-          <div v-if="layout.hiddenBlocks.value.length" class="mt-3 flex flex-wrap gap-2">
-            <span class="self-center text-xs font-black text-ink-soft">已隱藏：</span>
-            <AppButton v-for="b in layout.hiddenBlocks.value" :key="b.code" size="sm" variant="secondary" @click="showBlock(b.code)">＋ {{ b.label }}</AppButton>
-          </div>
-        </div>
-        <p v-else-if="layout.hiddenBlocks.value.length" class="mb-3 text-xs font-bold text-ink-mute">
-          已隱藏 {{ layout.hiddenBlocks.value.length }} 個區塊 ·
-          <button type="button" class="font-black text-moss underline underline-offset-2" @click="layout.editing.value = true">顯示回來</button>
-        </p>
 
         <!-- 月收支（W2 最小流程 ④）。順序：有收支 → 顯示數字；沒有現金／銀行帳戶 → 引導建立帳戶；都沒有 → 尚未有收支資料 -->
         <DashboardBlock code="monthly-summary" class="mb-6">

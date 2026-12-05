@@ -3899,30 +3899,62 @@
               "name": "Header",
               "width": "fill_container",
               "height": 88,
-              "layout": "vertical",
               "gap": 4,
-              "justifyContent": "end",
+              "justifyContent": "space_between",
+              "alignItems": "end",
               "children": [
                 {
-                  "type": "text",
-                  "id": "W9hy69",
-                  "name": "Date",
-                  "fill": "$ink-soft",
-                  "content": "11 月 21 日 星期六",
-                  "fontFamily": "$font-cn",
-                  "fontSize": 15,
-                  "fontWeight": "700"
+                  "type": "frame",
+                  "id": "fQn9N",
+                  "name": "Title Group",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "W9hy69",
+                      "name": "Date",
+                      "fill": "$ink-soft",
+                      "content": "11 月 21 日 星期六",
+                      "fontFamily": "$font-cn",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "A41ROH",
+                      "name": "Title",
+                      "fill": "$ink",
+                      "content": "總覽",
+                      "fontFamily": "$font-cn",
+                      "fontSize": 44,
+                      "fontWeight": "900",
+                      "letterSpacing": 2
+                    }
+                  ]
                 },
                 {
-                  "type": "text",
-                  "id": "A41ROH",
-                  "name": "Title",
-                  "fill": "$ink",
-                  "content": "總覽",
-                  "fontFamily": "$font-cn",
-                  "fontSize": 44,
-                  "fontWeight": "900",
-                  "letterSpacing": 2
+                  "id": "Z89vMI",
+                  "type": "ref",
+                  "ref": "rABBJ",
+                  "name": "Edit Layout",
+                  "descendants": {
+                    "O0pFhL": {
+                      "padding": [
+                        8,
+                        16,
+                        10,
+                        16
+                      ],
+                      "fill": "$mint",
+                      "stroke": "$mint-line"
+                    },
+                    "OgDgz": {
+                      "content": "編輯版面",
+                      "fontSize": 15,
+                      "fill": "$forest"
+                    }
+                  }
                 }
               ]
             },
@@ -4546,29 +4578,6 @@
                   "fill": "$dash",
                   "width": "fill_container",
                   "height": 3
-                },
-                {
-                  "id": "Z89vMI",
-                  "type": "ref",
-                  "ref": "rABBJ",
-                  "name": "Edit Layout",
-                  "descendants": {
-                    "O0pFhL": {
-                      "padding": [
-                        5,
-                        12,
-                        7,
-                        12
-                      ],
-                      "fill": "$mint",
-                      "stroke": "$mint-line"
-                    },
-                    "OgDgz": {
-                      "content": "編輯版面",
-                      "fontSize": 14,
-                      "fill": "$forest"
-                    }
-                  }
                 }
               ]
             },
@@ -8586,31 +8595,64 @@
           "children": [
             {
               "type": "frame",
-              "id": "ZNqRa",
-              "name": "Header",
-              "layout": "vertical",
-              "gap": 2,
+              "id": "GBALF",
+              "name": "Header Row",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "end",
               "children": [
                 {
-                  "type": "text",
-                  "id": "Q3ofY2",
-                  "name": "Date",
-                  "fill": "$ink-soft",
-                  "content": "11 月 21 日 星期六",
-                  "fontFamily": "$font-cn",
-                  "fontSize": 13,
-                  "fontWeight": "700"
+                  "type": "frame",
+                  "id": "ZNqRa",
+                  "name": "Header",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Q3ofY2",
+                      "name": "Date",
+                      "fill": "$ink-soft",
+                      "content": "11 月 21 日 星期六",
+                      "fontFamily": "$font-cn",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qY9NB",
+                      "name": "Title",
+                      "fill": "$ink",
+                      "content": "總覽",
+                      "fontFamily": "$font-cn",
+                      "fontSize": 32,
+                      "fontWeight": "900",
+                      "letterSpacing": 2
+                    }
+                  ]
                 },
                 {
-                  "type": "text",
-                  "id": "qY9NB",
-                  "name": "Title",
-                  "fill": "$ink",
-                  "content": "總覽",
-                  "fontFamily": "$font-cn",
-                  "fontSize": 32,
-                  "fontWeight": "900",
-                  "letterSpacing": 2
+                  "id": "T6k0BK",
+                  "type": "ref",
+                  "ref": "rABBJ",
+                  "name": "Edit Layout",
+                  "descendants": {
+                    "O0pFhL": {
+                      "padding": [
+                        8,
+                        16,
+                        10,
+                        16
+                      ],
+                      "fill": "$mint",
+                      "stroke": "$mint-line"
+                    },
+                    "OgDgz": {
+                      "fontSize": 15,
+                      "content": "編輯版面",
+                      "fill": "$forest"
+                    }
+                  }
                 }
               ]
             },
@@ -9186,29 +9228,6 @@
                   "fill": "$dash",
                   "width": "fill_container",
                   "height": 3
-                },
-                {
-                  "id": "T6k0BK",
-                  "type": "ref",
-                  "ref": "rABBJ",
-                  "name": "Edit Layout",
-                  "descendants": {
-                    "O0pFhL": {
-                      "padding": [
-                        4,
-                        10,
-                        6,
-                        10
-                      ],
-                      "fill": "$mint",
-                      "stroke": "$mint-line"
-                    },
-                    "OgDgz": {
-                      "fontSize": 13,
-                      "content": "編輯版面",
-                      "fill": "$forest"
-                    }
-                  }
                 }
               ]
             },
@@ -36977,7 +36996,7 @@
           "fill": "$ink-soft",
           "textGrowth": "fixed-width",
           "width": "fill_container",
-          "content": "按「編輯版面」後：每個可隱藏的區塊外面加虛線框，上方一條標題列（區塊名稱＋隱藏）。報表只剩一個區塊時「隱藏」停用；最上面的一句下一步固定顯示。下面示範隱藏了「淨資產」。",
+          "content": "按頁首右邊的「編輯版面」後：頁首下方出現說明區；每個可隱藏的區塊外面加虛線框，上方一條標題列（區塊名稱＋隱藏）。報表只剩一個區塊時「隱藏」停用；最上面的一句下一步固定顯示。下面示範隱藏了「淨資產」。",
           "fontFamily": "$font-cn",
           "fontSize": 13,
           "fontWeight": "700"
@@ -36985,42 +37004,41 @@
         {
           "type": "frame",
           "id": "qZ1XZ",
-          "name": "Report Head",
+          "name": "Page Header",
           "width": "fill_container",
           "gap": 10,
-          "padding": [
-            8,
-            0,
-            0,
-            0
-          ],
-          "alignItems": "center",
+          "justifyContent": "space_between",
+          "alignItems": "end",
           "children": [
             {
-              "type": "rectangle",
-              "id": "djFUN",
-              "name": "Pip",
-              "fill": "$coin",
-              "width": 10,
-              "height": 10
-            },
-            {
-              "type": "text",
-              "id": "m8TcQI",
-              "name": "Report Title",
-              "fill": "$ink",
-              "content": "報表",
-              "fontFamily": "$font-cn",
-              "fontSize": 24,
-              "fontWeight": "900"
-            },
-            {
-              "type": "rectangle",
-              "id": "UR0N1",
-              "name": "Rule",
-              "fill": "$dash",
-              "width": "fill_container",
-              "height": 3
+              "type": "frame",
+              "id": "W1iFuE",
+              "name": "Title Group",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "x28c8",
+                  "name": "Date",
+                  "fill": "$ink-soft",
+                  "content": "11 月 21 日 星期六",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 15,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "mtjjB",
+                  "name": "Title",
+                  "fill": "$ink",
+                  "content": "總覽",
+                  "fontFamily": "$font-cn",
+                  "fontSize": 44,
+                  "fontWeight": "900",
+                  "letterSpacing": 2
+                }
+              ]
             },
             {
               "id": "QISaR",
@@ -37030,17 +37048,17 @@
               "descendants": {
                 "O0pFhL": {
                   "padding": [
-                    5,
-                    12,
-                    7,
-                    12
+                    8,
+                    16,
+                    10,
+                    16
                   ],
                   "fill": "$coin",
                   "stroke": "$coin-deep"
                 },
                 "OgDgz": {
                   "content": "完成",
-                  "fontSize": 14,
+                  "fontSize": 15,
                   "fill": "$ink"
                 }
               }
@@ -37070,7 +37088,7 @@
               "fill": "$ink-soft",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "按區塊右上角的「隱藏」收起不需要的區塊（上面的「今天的帳單」「錢夠不夠用」也可以）；報表至少要留一個，最上面的一句下一步固定顯示。",
+              "content": "按區塊右上角的「隱藏」收起不需要的區塊；報表至少要留一個，最上面的一句下一步固定顯示。",
               "fontFamily": "$font-cn",
               "fontSize": 14,
               "fontWeight": "700"
@@ -37113,6 +37131,58 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "O7go8",
+          "name": "Skip Note",
+          "fill": "$ink-mute",
+          "content": "（中間是一句下一步、今天的帳單、錢夠不夠用，後兩張一樣有虛線框和「隱藏」，這裡省略）",
+          "fontFamily": "$font-cn",
+          "fontSize": 12,
+          "fontWeight": "700"
+        },
+        {
+          "type": "frame",
+          "id": "ST09m",
+          "name": "Report Head",
+          "width": "fill_container",
+          "gap": 10,
+          "padding": [
+            8,
+            0,
+            0,
+            0
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "WW6ni",
+              "name": "Pip",
+              "fill": "$coin",
+              "width": 10,
+              "height": 10
+            },
+            {
+              "type": "text",
+              "id": "bUp0P",
+              "name": "Report Title",
+              "fill": "$ink",
+              "content": "報表",
+              "fontFamily": "$font-cn",
+              "fontSize": 24,
+              "fontWeight": "900"
+            },
+            {
+              "type": "rectangle",
+              "id": "BHwRU",
+              "name": "Rule",
+              "fill": "$dash",
+              "width": "fill_container",
+              "height": 3
             }
           ]
         },
@@ -39892,7 +39962,7 @@
               "id": "eAUCX",
               "name": "After Note",
               "fill": "$ink-soft",
-              "content": "按「完成」後，報表標題下方提示隱藏了幾個區塊：",
+              "content": "按「完成」後，頁首下方提示隱藏了幾個區塊：",
               "fontFamily": "$font-cn",
               "fontSize": 13,
               "fontWeight": "700"
@@ -39900,42 +39970,41 @@
             {
               "type": "frame",
               "id": "oFWYi",
-              "name": "Report Head",
+              "name": "Page Header",
               "width": "fill_container",
               "gap": 10,
-              "padding": [
-                8,
-                0,
-                0,
-                0
-              ],
-              "alignItems": "center",
+              "justifyContent": "space_between",
+              "alignItems": "end",
               "children": [
                 {
-                  "type": "rectangle",
-                  "id": "VuQRf",
-                  "name": "Pip",
-                  "fill": "$coin",
-                  "width": 10,
-                  "height": 10
-                },
-                {
-                  "type": "text",
-                  "id": "r9rW5b",
-                  "name": "Report Title",
-                  "fill": "$ink",
-                  "content": "報表",
-                  "fontFamily": "$font-cn",
-                  "fontSize": 24,
-                  "fontWeight": "900"
-                },
-                {
-                  "type": "rectangle",
-                  "id": "d2ta6",
-                  "name": "Rule",
-                  "fill": "$dash",
-                  "width": "fill_container",
-                  "height": 3
+                  "type": "frame",
+                  "id": "cA5OL",
+                  "name": "Title Group",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TxejE",
+                      "name": "Date",
+                      "fill": "$ink-soft",
+                      "content": "11 月 21 日 星期六",
+                      "fontFamily": "$font-cn",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u4t15q",
+                      "name": "Title",
+                      "fill": "$ink",
+                      "content": "總覽",
+                      "fontFamily": "$font-cn",
+                      "fontSize": 44,
+                      "fontWeight": "900",
+                      "letterSpacing": 2
+                    }
+                  ]
                 },
                 {
                   "id": "gRwn6",
@@ -39945,17 +40014,17 @@
                   "descendants": {
                     "O0pFhL": {
                       "padding": [
-                        5,
-                        12,
-                        7,
-                        12
+                        8,
+                        16,
+                        10,
+                        16
                       ],
                       "fill": "$mint",
                       "stroke": "$mint-line"
                     },
                     "OgDgz": {
                       "content": "編輯版面",
-                      "fontSize": 14,
+                      "fontSize": 15,
                       "fill": "$forest"
                     }
                   }
