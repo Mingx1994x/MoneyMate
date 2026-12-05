@@ -37073,7 +37073,7 @@
               "fill": "$ink-soft",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "按區塊右上角的「隱藏」收起不需要的區塊；報表至少要留一個，最上面的一句下一步固定顯示。",
+              "content": "按區塊右上角的「隱藏」收起不需要的區塊。",
               "fontFamily": "$font-cn",
               "fontSize": 14,
               "fontWeight": "700"

@@ -100,7 +100,7 @@ const todayBills = computed(() => [
       <template v-if="data">
         <!-- 編輯版面：已隱藏的區塊可以加回來；不在編輯時只提示隱藏了幾個。放在頁首按鈕正下方，按了馬上看得到 -->
         <div v-if="layout.editing.value" class="card card-mint mb-5 p-4 sm:p-5">
-          <p class="text-sm font-bold text-ink-soft">按區塊右上角的「隱藏」收起不需要的區塊；報表至少要留一個，最上面的一句下一步固定顯示。</p>
+          <p class="text-sm font-bold text-ink-soft">按區塊右上角的「隱藏」收起不需要的區塊。</p>
           <div v-if="layout.hiddenBlocks.value.length" class="mt-3 flex flex-wrap gap-2">
             <span class="self-center text-xs font-black text-ink-soft">已隱藏：</span>
             <AppButton v-for="b in layout.hiddenBlocks.value" :key="b.code" size="sm" variant="secondary" @click="showBlock(b.code)">＋ {{ b.label }}</AppButton>
