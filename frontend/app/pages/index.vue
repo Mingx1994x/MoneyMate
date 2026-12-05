@@ -6,7 +6,7 @@
  */
 import { addMonthsClamped, formatDateShort, monthOf, relativeDue } from '~/lib/date'
 import { formatMoney, formatWan, toCents } from '~/lib/money'
-import type { DashboardSection, DashboardSummary, NextStep } from '~/types/api'
+import type { DashboardBlock, DashboardSection, DashboardSummary, NextStep } from '~/types/api'
 
 const api = useApi()
 const quick = useQuickAdd()
@@ -47,6 +47,18 @@ const unavailable = (k: DashboardSection) => !!data.value?.unavailable.includes(
 // 逾期在前（由舊到新）、再接 14 天內到期；後端各回最多 5 筆
 const upcomingBills = computed(() => [...(data.value?.billsOverdue ?? []), ...(data.value?.billsDueSoon ?? [])])
 const moreOverdue = computed(() => (data.value?.billsOverdueCount ?? 0) - (data.value?.billsOverdue?.length ?? 0))
+
+// ===== 自選顯示區塊（#117、D-A-008）=====
+const layout = useDashboardLayout()
+onMounted(() => void layout.load())
+const toast = useToast()
+async function showBlock(code: DashboardBlock) {
+  try {
+    await layout.show(code)
+  } catch {
+    toast.error('沒有存到，請再試一次')
+  }
+}
 
 // ===== 第一屏（A）=====
 // ③ 一句下一步：nextStep.message 是後端組好的句子，直接顯示；amount 是句子裡的大數字（缺口、還差多少），
@@ -98,10 +110,16 @@ const todayBills = computed(() => [
           </p>
         </section>
 
-        <div class="grid gap-4 md:grid-cols-2">
+        <!-- ①② 可以分別隱藏（#117）；兩個都顯示時並排，只剩一個時佔滿整行。③ 一句下一步固定顯示 -->
+        <div
+          v-if="layout.isVisible('today-bills') || layout.isVisible('cash-gap')"
+          class="grid gap-4"
+          :class="layout.isVisible('today-bills') && layout.isVisible('cash-gap') ? 'md:grid-cols-2' : ''"
+        >
           <!-- ① 今天有什麼帳單要處理？逾期＋今天到期，附「去繳費」 -->
-          <section class="card p-5">
-            <h2 class="text-sm font-semibold text-slate-500">今天有什麼帳單要處理？</h2>
+          <DashboardBlock code="today-bills">
+          <section class="card h-full p-5">
+            <h2 class="text-sm font-semibold text-slate-500" :class="layout.editing.value ? 'pr-16' : ''">今天有什麼帳單要處理？</h2>
             <p v-if="unavailable('bills')" class="mt-3 text-slate-400">準備中</p>
             <p v-else-if="!todayBills.length" class="mt-3 font-semibold text-emerald-700">✓ 今天沒有要處理的帳單</p>
             <ul v-else class="mt-3 space-y-2">
@@ -115,10 +133,12 @@ const todayBills = computed(() => [
               <li v-if="moreOverdue > 0" class="text-xs text-slate-500">還有 {{ moreOverdue }} 張逾期帳單，到帳單頁查看</li>
             </ul>
           </section>
+          </DashboardBlock>
 
           <!-- ② 這個月的錢夠不夠用？14 天資金缺口（15.5）。fundingGap 只有缺口 > 0 才有值 -->
-          <section class="card p-5">
-            <h2 class="text-sm font-semibold text-slate-500">這個月的錢夠不夠用？</h2>
+          <DashboardBlock code="cash-gap">
+          <section class="card h-full p-5">
+            <h2 class="text-sm font-semibold text-slate-500" :class="layout.editing.value ? 'pr-16' : ''">這個月的錢夠不夠用？</h2>
             <p v-if="unavailable('bills')" class="mt-3 text-slate-400">準備中</p>
             <template v-else-if="!data.hasCashAccounts">
               <p class="mt-3 text-slate-700">新增現金或銀行帳戶後，就能幫你檢查</p>
@@ -133,14 +153,36 @@ const todayBills = computed(() => [
               可用現金（現金＋銀行）{{ formatMoney(data.availableCash) }}；不含投資與信用卡
             </p>
           </section>
+          </DashboardBlock>
         </div>
 
         <!-- ===== 以下報表區塊：B 負責 ===== -->
-        <h2 class="mt-8 mb-3 text-lg font-bold text-slate-900">報表</h2>
+        <div class="mt-8 mb-3 flex items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900">報表</h2>
+          <AppButton size="sm" :variant="layout.editing.value ? 'primary' : 'ghost'" @click="layout.editing.value = !layout.editing.value">
+            {{ layout.editing.value ? '完成' : '編輯版面' }}
+          </AppButton>
+        </div>
+
+        <!-- 編輯版面：已隱藏的區塊可以加回來；不在編輯時只提示隱藏了幾個 -->
+        <div v-if="layout.editing.value" class="mb-4 rounded-2xl bg-slate-50 p-4">
+          <p class="text-sm text-slate-600">按區塊右上角的「隱藏」收起不需要的區塊（上面的「今天的帳單」「錢夠不夠用」也可以）；報表至少要留一個，最上面的一句下一步固定顯示。</p>
+          <div v-if="layout.hiddenBlocks.value.length" class="mt-3 flex flex-wrap gap-2">
+            <span class="self-center text-xs font-semibold text-slate-500">已隱藏：</span>
+            <AppButton v-for="b in layout.hiddenBlocks.value" :key="b.code" size="sm" variant="secondary" @click="showBlock(b.code)">＋ {{ b.label }}</AppButton>
+          </div>
+        </div>
+        <p v-else-if="layout.hiddenBlocks.value.length" class="mb-3 text-xs text-slate-500">
+          已隱藏 {{ layout.hiddenBlocks.value.length }} 個區塊 ·
+          <button type="button" class="underline" @click="layout.editing.value = true">顯示回來</button>
+        </p>
 
         <!-- 月收支（W2 最小流程 ④）。順序：有收支 → 顯示數字；沒有現金／銀行帳戶 → 引導建立帳戶；都沒有 → 尚未有收支資料 -->
-        <section class="card mb-4 p-5">
-          <div class="flex items-center justify-between gap-2">
+
+        <!-- 月收支（W2 最小流程 ④）。順序：有收支 → 顯示數字；沒有現金／銀行帳戶 → 引導建立帳戶；都沒有 → 尚未有收支資料 -->
+        <DashboardBlock code="monthly-summary" class="mb-4">
+        <section class="card p-5">
+          <div class="flex items-center justify-between gap-2" :class="layout.editing.value ? 'pr-16' : ''">
             <div class="flex items-center gap-2">
               <h3 class="font-semibold">{{ monthLabel }}收支</h3>
               <AppBadge>{{ monthAbbr }}</AppBadge>
@@ -171,26 +213,47 @@ const todayBills = computed(() => [
           </div>
           <p v-if="hasMonthlyRecords" class="mt-2 text-xs text-slate-400">轉帳、繳卡費不算收支；未來日期的交易不算</p>
         </section>
+        </DashboardBlock>
+
+        <!-- 月收支趨勢圖（#114、D-A-005）：最近 6 個完整月，自己載資料，出錯只影響這個區塊 -->
+        <DashboardBlock code="trend" class="mb-4">
+          <DashboardTrendBlock />
+        </DashboardBlock>
 
         <!-- 帳戶合計、淨資產。淨資產要扣貸款，貸款區塊還沒完成時後端回 null -->
-        <div class="mb-4 grid gap-4 sm:grid-cols-2">
-          <section class="card p-5">
-            <h3 class="text-sm text-slate-500">帳戶合計</h3>
-            <p class="num mt-1 text-2xl font-bold" :class="toCents(data.accountsTotal) < 0 ? 'text-rose-600' : ''">{{ formatMoney(data.accountsTotal) }}</p>
-            <p class="mt-1 text-xs text-slate-400">啟用帳戶加總（含投資、信用卡欠款），不扣貸款</p>
-          </section>
-          <section class="card p-5">
-            <h3 class="text-sm text-slate-500">淨資產</h3>
-            <p v-if="data.netWorth === null" class="mt-1 text-2xl font-bold text-slate-400">準備中</p>
-            <p v-else class="num mt-1 text-2xl font-bold" :class="toCents(data.netWorth) < 0 ? 'text-rose-600' : ''">{{ formatMoney(data.netWorth) }}</p>
-            <p class="mt-1 text-xs text-slate-400">所有帳戶 − 還款中貸款</p>
-          </section>
+        <!-- 帳戶合計、淨資產可以分別隱藏；兩個都顯示時並排，只剩一個時佔滿整行 -->
+        <div
+          v-if="layout.isVisible('accounts-total') || layout.isVisible('net-worth')"
+          class="mb-4 grid gap-4"
+          :class="layout.isVisible('accounts-total') && layout.isVisible('net-worth') ? 'sm:grid-cols-2' : ''"
+        >
+          <DashboardBlock code="accounts-total">
+            <section class="card h-full p-5">
+              <h3 class="text-sm text-slate-500">帳戶合計</h3>
+              <p class="num mt-1 text-2xl font-bold" :class="toCents(data.accountsTotal) < 0 ? 'text-rose-600' : ''">{{ formatMoney(data.accountsTotal) }}</p>
+              <p class="mt-1 text-xs text-slate-400">啟用帳戶加總（含投資、信用卡欠款），不扣貸款</p>
+            </section>
+          </DashboardBlock>
+          <DashboardBlock code="net-worth">
+            <section class="card h-full p-5">
+              <h3 class="text-sm text-slate-500">淨資產</h3>
+              <p v-if="data.netWorth === null" class="mt-1 text-2xl font-bold text-slate-400">準備中</p>
+              <p v-else class="num mt-1 text-2xl font-bold" :class="toCents(data.netWorth) < 0 ? 'text-rose-600' : ''">{{ formatMoney(data.netWorth) }}</p>
+              <p class="mt-1 text-xs text-slate-400">所有帳戶 − 還款中貸款</p>
+            </section>
+          </DashboardBlock>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2">
+        <!-- 帳單、貸款都顯示時並排；只剩一個時佔滿整行 -->
+        <div
+          v-if="layout.isVisible('upcoming-bills') || layout.isVisible('loans')"
+          class="grid gap-4"
+          :class="layout.isVisible('upcoming-bills') && layout.isVisible('loans') ? 'md:grid-cols-2' : ''"
+        >
           <!-- 帳單：逾期＋14 天內到期 -->
-          <section class="card p-5">
-            <div class="flex items-center justify-between">
+          <DashboardBlock code="upcoming-bills">
+          <section class="card h-full p-5">
+            <div class="flex items-center justify-between" :class="layout.editing.value ? 'pr-16' : ''">
               <h3 class="font-semibold">14 天內與逾期帳單</h3>
               <NuxtLink to="/bills" class="text-sm font-semibold text-brand-700">全部 →</NuxtLink>
             </div>
@@ -216,9 +279,12 @@ const todayBills = computed(() => [
             </ul>
           </section>
 
+          </DashboardBlock>
+
           <!-- 貸款：未償餘額合計＋14 天內的還款日 -->
-          <section class="card p-5">
-            <div class="flex items-center justify-between">
+          <DashboardBlock code="loans">
+          <section class="card h-full p-5">
+            <div class="flex items-center justify-between" :class="layout.editing.value ? 'pr-16' : ''">
               <h3 class="font-semibold">貸款</h3>
               <NuxtLink to="/loans" class="text-sm font-semibold text-brand-700">全部 →</NuxtLink>
             </div>
@@ -239,6 +305,7 @@ const todayBills = computed(() => [
               </ul>
             </template>
           </section>
+          </DashboardBlock>
         </div>
       </template>
     </StateView>
