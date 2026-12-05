@@ -19445,7 +19445,17 @@
                                       "id": "D0UHzh",
                                       "name": "Edit",
                                       "fill": "$moss",
-                                      "content": "修改",
+                                      "content": "編輯",
+                                      "fontFamily": "$font-cn",
+                                      "fontSize": 15,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "b8TcpJ",
+                                      "name": "Delete",
+                                      "fill": "$tomato",
+                                      "content": "刪除",
                                       "fontFamily": "$font-cn",
                                       "fontSize": 15,
                                       "fontWeight": "700"
@@ -19508,7 +19518,7 @@
                                               "id": "sN2lL",
                                               "name": "Stale Text",
                                               "fill": "$paper",
-                                              "content": "餘額 60 天沒更新了",
+                                              "content": "餘額最後更新：60 天前 · 該更新一下了",
                                               "fontFamily": "$font-cn",
                                               "fontSize": 12,
                                               "fontWeight": "900"
