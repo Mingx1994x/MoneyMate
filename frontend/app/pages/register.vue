@@ -49,29 +49,31 @@ async function submit() {
 </script>
 
 <template>
-  <div class="card p-6 sm:p-8">
-    <h1 class="text-2xl font-bold">建立帳號</h1>
-    <p class="mt-1 text-sm text-slate-500">註冊後花 30 秒回答 2 個問題，就能看到你的財富自由目標</p>
+  <div class="drop-shadow-[8px_8px_0_rgba(12,42,28,0.22)]">
+    <div class="card p-6 sm:p-8">
+      <h1 class="text-2xl font-black">建立帳號</h1>
+      <p class="mt-1 text-sm text-slate-500">註冊後花 30 秒回答 2 個問題，就能看到你的財富自由目標</p>
 
-    <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
-      <FormError :message="error" />
-      <AppField label="Email" for="email" :error="errors.email" required>
-        <input id="email" v-model="email" type="email" autocomplete="email" inputmode="email" class="field-input" :aria-invalid="!!errors.email || undefined">
-      </AppField>
-      <AppField label="密碼" for="password" :error="errors.password" hint="至少 8 個字元" required>
-        <div class="relative">
-          <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" class="field-input pr-16" :aria-invalid="!!errors.password || undefined">
-          <button type="button" class="absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-500" @click="showPassword = !showPassword">{{ showPassword ? '隱藏' : '顯示' }}</button>
-        </div>
-      </AppField>
-      <AppField label="怎麼稱呼你" for="name" :error="errors.displayName" hint="選填；沒填就用 Email 前半">
-        <input id="name" v-model="displayName" autocomplete="nickname" maxlength="30" class="field-input">
-      </AppField>
-      <AppButton type="submit" block size="lg" :loading="loading">註冊</AppButton>
-    </form>
+      <form class="mt-6 space-y-4" novalidate @submit.prevent="submit">
+        <FormError :message="error" />
+        <AppField label="Email" for="email" :error="errors.email" required>
+          <input id="email" v-model="email" type="email" autocomplete="email" inputmode="email" class="field-input" :aria-invalid="!!errors.email || undefined">
+        </AppField>
+        <AppField label="密碼" for="password" :error="errors.password" hint="至少 8 個字元" required>
+          <div class="relative">
+            <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" class="field-input pr-16" :aria-invalid="!!errors.password || undefined">
+            <button type="button" class="absolute top-1/2 right-3 -translate-y-1/2 text-sm text-slate-500" @click="showPassword = !showPassword">{{ showPassword ? '隱藏' : '顯示' }}</button>
+          </div>
+        </AppField>
+        <AppField label="怎麼稱呼你" for="name" :error="errors.displayName" hint="選填；沒填就用 Email 前半">
+          <input id="name" v-model="displayName" autocomplete="nickname" maxlength="30" class="field-input">
+        </AppField>
+        <AppButton type="submit" block size="lg" :loading="loading">註冊</AppButton>
+      </form>
 
-    <p class="mt-5 text-center text-sm text-slate-600">
-      已經有帳號？<NuxtLink to="/login" class="font-semibold text-brand-700">登入</NuxtLink>
-    </p>
+      <p class="mt-5 text-center text-sm text-slate-600">
+        已經有帳號？<NuxtLink to="/login" class="font-black text-moss">登入</NuxtLink>
+      </p>
+    </div>
   </div>
 </template>

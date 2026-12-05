@@ -1,10 +1,11 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ size?: number }>(), { size: 32 })
+/** Logo：M 字像素金幣（pixel-sprites 的 logo）；wordmark 時旁邊加上「MONEYMATE」像素字 */
+withDefaults(defineProps<{ size?: number; wordmark?: boolean }>(), { size: 32 })
 </script>
 
 <template>
-  <svg :width="size" :height="size" viewBox="0 0 32 32" aria-hidden="true">
-    <rect width="32" height="32" rx="8" fill="#0f766e" />
-    <path d="M8 22V11l4 6 4-6 4 6 4-6v11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
+  <span class="inline-flex items-center gap-2">
+    <PixelIcon name="logo" :size="size" />
+    <span v-if="wordmark" class="font-logo leading-none font-bold tracking-wide"><slot>MoneyMate</slot></span>
+  </span>
 </template>

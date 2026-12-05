@@ -13,11 +13,11 @@ const { toasts } = useToast()
       <div
         v-for="t in toasts"
         :key="t.id"
-        class="pointer-events-auto max-w-sm rounded-xl px-4 py-2.5 text-sm font-medium shadow-lg"
+        class="pointer-events-auto max-w-sm border-[3px] px-4 py-2.5 text-sm font-bold shadow-lg"
         :class="{
-          'bg-slate-900 text-white': t.tone === 'success',
-          'bg-rose-600 text-white': t.tone === 'error',
-          'bg-white text-slate-800 ring-1 ring-slate-200': t.tone === 'info',
+          'border-coin bg-forest-deep text-on-dark': t.tone === 'success',
+          'border-forest-deep bg-tomato text-paper': t.tone === 'error',
+          'border-forest-deep bg-paper text-ink': t.tone === 'info',
         }"
       >
         {{ t.tone === 'success' ? '✓ ' : '' }}{{ t.text }}
