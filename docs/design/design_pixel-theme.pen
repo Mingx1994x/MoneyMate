@@ -22720,8 +22720,9 @@
                     },
                     {
                       "type": "frame",
-                      "id": "BWvCz",
-                      "name": "Cat Row",
+                      "id": "lPEWE",
+                      "name": "Cat Strip（手機左右滑）",
+                      "clip": true,
                       "width": "fill_container",
                       "gap": 8,
                       "children": [
@@ -22729,7 +22730,7 @@
                           "type": "frame",
                           "id": "AgydF",
                           "name": "Cat 飲食",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$sprout",
                           "stroke": "$forest-deep",
                           "strokeWidth": 3,
@@ -22764,7 +22765,7 @@
                           "type": "frame",
                           "id": "atdK5",
                           "name": "Cat 交通",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22793,7 +22794,7 @@
                           "type": "frame",
                           "id": "j3gHT",
                           "name": "Cat 生活",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22817,21 +22818,12 @@
                               "fontWeight": "900"
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "hawrU",
-                      "name": "Cat Row",
-                      "width": "fill_container",
-                      "gap": 8,
-                      "children": [
+                        },
                         {
                           "type": "frame",
                           "id": "Wvdl5",
                           "name": "Cat 住房",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22860,7 +22852,7 @@
                           "type": "frame",
                           "id": "zLWJj",
                           "name": "Cat 貸款還款",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22889,7 +22881,7 @@
                           "type": "frame",
                           "id": "LB1xT",
                           "name": "Cat 保險",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22913,21 +22905,12 @@
                               "fontWeight": "900"
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "g0Rcf",
-                      "name": "Cat Row",
-                      "width": "fill_container",
-                      "gap": 8,
-                      "children": [
+                        },
                         {
                           "type": "frame",
                           "id": "ZJMtJ",
                           "name": "Cat 稅費",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22956,7 +22939,7 @@
                           "type": "frame",
                           "id": "L8zA8x",
                           "name": "Cat 訂閱",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
@@ -22985,7 +22968,7 @@
                           "type": "frame",
                           "id": "JXDlR",
                           "name": "Cat 其他",
-                          "width": "fill_container",
+                          "width": 70,
                           "fill": "$paper",
                           "stroke": "$forest-deep",
                           "strokeWidth": 2,
