@@ -123,7 +123,7 @@ const todayBills = computed(() => [
           <!-- ① 今天有什麼帳單要處理？逾期＋今天到期，附「去繳費」 -->
           <DashboardBlock code="today-bills">
           <section class="card h-full p-5 sm:p-6">
-            <h2 class="text-[15px] font-bold text-ink-soft" :class="layout.editing.value ? 'pr-16' : ''">今天有什麼帳單要處理？</h2>
+            <h2 class="text-[15px] font-bold text-ink-soft">今天有什麼帳單要處理？</h2>
             <p v-if="unavailable('bills')" class="mt-3 text-slate-400">準備中</p>
             <p v-else-if="!todayBills.length" class="mt-4 flex items-center gap-2 text-lg font-black text-moss">
               <PixelIcon name="check" :size="20" />今天沒有要處理的帳單
@@ -152,7 +152,7 @@ const todayBills = computed(() => [
           <!-- ② 這個月的錢夠不夠用？14 天資金缺口（15.5）。fundingGap 只有缺口 > 0 才有值 -->
           <DashboardBlock code="cash-gap">
           <section class="card h-full p-5 sm:p-6">
-            <h2 class="text-[15px] font-bold text-ink-soft" :class="layout.editing.value ? 'pr-16' : ''">這個月的錢夠不夠用？</h2>
+            <h2 class="text-[15px] font-bold text-ink-soft">這個月的錢夠不夠用？</h2>
             <p v-if="unavailable('bills')" class="mt-3 text-slate-400">準備中</p>
             <template v-else-if="!data.hasCashAccounts">
               <p class="mt-3 text-slate-700">新增現金或銀行帳戶後，就能幫你檢查</p>
@@ -179,28 +179,28 @@ const todayBills = computed(() => [
           <span class="h-2.5 w-2.5 shrink-0 bg-coin" aria-hidden="true" />
           <h2 class="text-2xl font-black text-ink">報表</h2>
           <span class="pixel-rule" aria-hidden="true" />
-          <AppButton size="sm" :variant="layout.editing.value ? 'primary' : 'ghost'" @click="layout.editing.value = !layout.editing.value">
+          <AppButton size="sm" :variant="layout.editing.value ? 'primary' : 'soft'" @click="layout.editing.value = !layout.editing.value">
             {{ layout.editing.value ? '完成' : '編輯版面' }}
           </AppButton>
         </div>
 
         <!-- 編輯版面：已隱藏的區塊可以加回來；不在編輯時只提示隱藏了幾個 -->
-        <div v-if="layout.editing.value" class="mb-4 rounded-2xl bg-slate-50 p-4">
-          <p class="text-sm text-slate-600">按區塊右上角的「隱藏」收起不需要的區塊（上面的「今天的帳單」「錢夠不夠用」也可以）；報表至少要留一個，最上面的一句下一步固定顯示。</p>
+        <div v-if="layout.editing.value" class="card card-mint mb-6 p-4 sm:p-5">
+          <p class="text-sm font-bold text-ink-soft">按區塊右上角的「隱藏」收起不需要的區塊（上面的「今天的帳單」「錢夠不夠用」也可以）；報表至少要留一個，最上面的一句下一步固定顯示。</p>
           <div v-if="layout.hiddenBlocks.value.length" class="mt-3 flex flex-wrap gap-2">
-            <span class="self-center text-xs font-semibold text-slate-500">已隱藏：</span>
+            <span class="self-center text-xs font-black text-ink-soft">已隱藏：</span>
             <AppButton v-for="b in layout.hiddenBlocks.value" :key="b.code" size="sm" variant="secondary" @click="showBlock(b.code)">＋ {{ b.label }}</AppButton>
           </div>
         </div>
-        <p v-else-if="layout.hiddenBlocks.value.length" class="mb-3 text-xs text-slate-500">
+        <p v-else-if="layout.hiddenBlocks.value.length" class="mb-3 text-xs font-bold text-ink-mute">
           已隱藏 {{ layout.hiddenBlocks.value.length }} 個區塊 ·
-          <button type="button" class="underline" @click="layout.editing.value = true">顯示回來</button>
+          <button type="button" class="font-black text-moss underline underline-offset-2" @click="layout.editing.value = true">顯示回來</button>
         </p>
 
         <!-- 月收支（W2 最小流程 ④）。順序：有收支 → 顯示數字；沒有現金／銀行帳戶 → 引導建立帳戶；都沒有 → 尚未有收支資料 -->
         <DashboardBlock code="monthly-summary" class="mb-6">
         <section>
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2" :class="layout.editing.value ? 'pr-16' : ''">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-black">{{ monthLabel }}收支</h3>
               <span class="bg-forest-deep px-1.5 py-0.5 font-logo text-[11px] leading-none text-coin">{{ monthAbbr }}</span>
@@ -262,14 +262,14 @@ const todayBills = computed(() => [
         >
           <DashboardBlock code="accounts-total">
             <section class="card h-full p-5 sm:p-6">
-              <h3 class="text-[15px] font-bold text-ink-soft" :class="layout.editing.value ? 'pr-16' : ''">帳戶合計</h3>
+              <h3 class="text-[15px] font-bold text-ink-soft">帳戶合計</h3>
               <p class="mt-2 font-pixel text-4xl leading-none" :class="toCents(data.accountsTotal) < 0 ? 'text-tomato' : ''">{{ formatMoney(data.accountsTotal) }}</p>
               <p class="mt-2 text-xs text-ink-mute">啟用帳戶加總（含投資、信用卡欠款），不扣貸款</p>
             </section>
           </DashboardBlock>
           <DashboardBlock code="net-worth">
             <section class="card h-full p-5 sm:p-6">
-              <h3 class="text-[15px] font-bold text-ink-soft" :class="layout.editing.value ? 'pr-16' : ''">淨資產</h3>
+              <h3 class="text-[15px] font-bold text-ink-soft">淨資產</h3>
               <p v-if="data.netWorth === null" class="mt-2 text-xl font-black text-slate-400">準備中</p>
               <p v-else class="mt-2 font-pixel text-4xl leading-none" :class="toCents(data.netWorth) < 0 ? 'text-tomato' : ''">{{ formatMoney(data.netWorth) }}</p>
               <p class="mt-2 text-xs text-ink-mute">所有帳戶 − 還款中貸款</p>
@@ -286,7 +286,7 @@ const todayBills = computed(() => [
           <!-- 帳單：逾期＋14 天內到期 -->
           <DashboardBlock code="upcoming-bills">
           <section class="card h-full p-5 sm:p-6">
-            <div class="flex items-center justify-between" :class="layout.editing.value ? 'pr-16' : ''">
+            <div class="flex items-center justify-between">
               <h3 class="flex items-center gap-2 text-lg font-black"><PixelIcon name="clock" :size="18" />14 天內與逾期帳單</h3>
               <NuxtLink to="/bills" class="text-sm font-black text-moss">全部 →</NuxtLink>
             </div>
@@ -321,7 +321,7 @@ const todayBills = computed(() => [
           <!-- 貸款：未償餘額合計＋14 天內的還款日 -->
           <DashboardBlock code="loans">
           <section class="card card-dark h-full p-5 sm:p-6">
-            <div class="flex items-center justify-between" :class="layout.editing.value ? 'pr-16' : ''">
+            <div class="flex items-center justify-between">
               <h3 class="text-lg font-black">貸款</h3>
               <NuxtLink to="/loans" class="text-sm font-black text-coin">全部 →</NuxtLink>
             </div>
