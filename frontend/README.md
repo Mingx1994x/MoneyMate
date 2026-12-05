@@ -69,13 +69,14 @@ npm run generate   # 產生靜態網站到 .output/public
 2. 第一次執行先安裝瀏覽器：`npx playwright install chromium`
 3. 在 `frontend/` 執行 `E2E_PASSWORD=<跟後端 seed:e2e 同一個> npm run test:e2e`
 
-- 用到 D 的固定帳號（`e2e-new`、`e2e-dashboard`、`e2e-goal`）的測試，要先在 `backend/` 執行 `npm run seed:e2e`；每個帳號的資料與畫面上應該出現的數字見 `docs/e2e-fixtures.md`。
+- 用到 D 的固定帳號（`e2e-new`、`e2e-dashboard`、`e2e-goal`）的測試，要先在 `backend/` 執行 `npm run seed:e2e`；每個帳號的資料與畫面上應該出現的數字見 `docs/e2e-fixtures.md`。交易日期是 seed 當月的 1 號，跨月後要重新執行一次，不然本月收支會是 0。
 - 失敗時的截圖與 trace 在 `test-results/`，`npx playwright show-report` 可以看報告。
+- 本機的後端每個 IP 每分鐘註冊、登入各只接受 10 次，一分鐘內連跑好幾次會出現 429；要連跑就在 `backend/.env` 設 `AUTH_IP_LIMIT_PER_MINUTE=1000`（CI 也是這樣設）。
 
 寫測試的規則：
 
 - 會隨今天變的區塊（下次繳款日、14 天內到期）不要檢查，也不要在測試裡用 `new Date()` 算預期值。
-- D 的 3 個帳號只讀不改；要測新增、修改就註冊新帳號（`e2e-<時間>@moneymate.test`）。
+- D 的 3 個帳號只讀不改；要測新增、修改就註冊新帳號（`e2e-<時間>@moneymate.test`）。登入、註冊用 `e2e/helpers.ts` 的 `login()`、`registerNewUser()`。
 - 選擇器優先用 `getByRole`、`getByLabel`，不要依賴 CSS class。
 - CI 不重試（`retries: 0`）：只檢查穩定的內容，等待用 `expect(...).toBeVisible()` 這類會自動等的寫法，不寫固定秒數。
 
