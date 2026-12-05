@@ -78,10 +78,13 @@
 
 ## categories（C）
 
-| 代碼                     | HTTP | 訊息           | 何時發生                                       | details.field | 測試位置                        |
-| ------------------------ | ---- | -------------- | ---------------------------------------------- | ------------- | ------------------------------- |
-| `CATEGORY_NOT_FOUND`     | 400  | 找不到這個分類 | body、query 引用不存在的分類（系統分類算存在） | `categoryId`  | `test/transactions.e2e-spec.ts` |
-| `CATEGORY_TYPE_MISMATCH` | 400  | 分類的類型不符 | 收入交易選了支出分類、帳單選了收入分類（提議） | `categoryId`  | `test/transactions.e2e-spec.ts` |
+| 代碼                     | HTTP     | 訊息                                           | 何時發生                                                                                                                            | details.field                | 測試位置                                                              |
+| ------------------------ | -------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `CATEGORY_IN_USE`        | 409      | 這個分類已有交易或帳單，不能刪除，可以改成停用 | 刪除有交易或被帳單使用的自訂分類（P1）                                                                                              | `[]`                         | `test/custom-categories.e2e-spec.ts`                                  |
+| `CATEGORY_LIMIT_REACHED` | 409      | 自訂分類已達上限（每種類型 10 個）             | 新增或重新啟用自訂分類時，同類型啟用中的自訂分類已經 10 個（停用的不算，P1）                                                        | `[]`                         | `test/custom-categories.e2e-spec.ts`                                  |
+| `CATEGORY_NAME_TAKEN`    | 409      | 已經有同名的分類                               | 新增、改名或重新啟用自訂分類時，同類型已有同名的啟用中系統分類或自己的啟用中分類（P1）                                              | `name`                       | `test/custom-categories.e2e-spec.ts`                                  |
+| `CATEGORY_NOT_FOUND`     | 400／404 | 找不到這個分類                                 | body、query 引用不存在、停用或他人的分類是 400（系統分類算存在）；路徑的 `:id` 不存在、屬於他人、是系統分類或不是 UUID 是 404（P1） | 400：`categoryId`；404：`[]` | `test/transactions.e2e-spec.ts`、`test/custom-categories.e2e-spec.ts` |
+| `CATEGORY_TYPE_MISMATCH` | 400      | 分類的類型不符                                 | 收入交易選了支出分類、帳單選了收入分類（提議）                                                                                      | `categoryId`                 | `test/transactions.e2e-spec.ts`                                       |
 
 ## transactions（C）
 

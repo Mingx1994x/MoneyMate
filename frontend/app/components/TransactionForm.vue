@@ -314,7 +314,7 @@ const summaryText = computed(() => {
           :aria-pressed="form.categoryId === c.id"
           @click="pickCategory(c.id)"
         >
-          <span class="text-lg leading-none">{{ CATEGORY_ICON[c.code] ?? '•' }}</span>
+          <span class="text-lg leading-none">{{ CATEGORY_ICON[c.code ?? ''] ?? '•' }}</span>
           <span class="text-xs">{{ c.name }}</span>
         </button>
       </div>
