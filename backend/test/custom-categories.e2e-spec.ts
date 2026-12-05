@@ -425,6 +425,22 @@ describe('自訂分類（e2e）', () => {
       expect(row.isActive).toBe(false);
     });
 
+    it('停用中改成系統分類的名稱可以，但重新啟用時 409 CATEGORY_NAME_TAKEN，維持停用（R6、R7）', async () => {
+      const pet = await create('寵物');
+      await patch(pet.id, { isActive: false }).expect(200);
+      await patch(pet.id, { name: '飲食' }).expect(200);
+      expectError(
+        await patch(pet.id, { isActive: true }),
+        409,
+        'CATEGORY_NAME_TAKEN',
+        'name',
+      );
+      const row = await prisma.category.findUniqueOrThrow({
+        where: { id: pet.id },
+      });
+      expect(row.isActive).toBe(false);
+    });
+
     it('停用中改名可以；改成停用的分類名稱也不算撞名', async () => {
       const pet = await create('寵物');
       await patch(pet.id, { isActive: false }).expect(200);
