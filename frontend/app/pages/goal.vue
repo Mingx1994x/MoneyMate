@@ -5,7 +5,7 @@
  * 數字全部來自 GET /goal/progress；「調整目標」先讀 GET /goal，再送 PATCH /goal。
  */
 import { errorText, fieldErrors } from '~/lib/api-error'
-import { formatMoney, formatWan, normalizeAmount, splitWan, validateAmount } from '~/lib/money'
+import { formatAmount, formatMoney, formatWan, normalizeAmount, splitWan, toCents, validateAmount } from '~/lib/money'
 import type { Goal, GoalProgress, UpdateGoalBody } from '~/types/api'
 
 const api = useApi()
@@ -18,6 +18,24 @@ const g = computed(() => r.data.value)
 const PROGRESS_CELLS = 30
 const filledCells = computed(() => Math.max(1, Math.round(((g.value?.percent ?? 0) / 100) * PROGRESS_CELLS)))
 const isNext = (index: number) => g.value?.nextMilestone?.index === index
+const isLast = (index: number) => index === g.value?.milestones.length
+
+// 桌面的站間進度線（設計稿 Goal / Desktop 的里程碑）：每一站前面那一段，從上一站走到這一站走了幾成。
+// 每段畫一樣長，表示「這一段走了幾成」，不是整體比例（整體看上面的進度條）。
+// 「目前」標記只放在上一站已到、這一站還沒到的那段；還沒到第 1 站、全部達成時都不顯示
+const segments = computed(() => {
+  const ms = g.value?.milestones ?? []
+  const current = toCents(g.value?.currentAmount)
+  return ms.map((m, i) => {
+    if (i === 0) return null
+    const prev = ms[i - 1]!
+    const from = toCents(prev.amount)
+    const to = toCents(m.amount)
+    const fill = to > from ? Math.min(1, Math.max(0, (current - from) / (to - from))) : 1
+    return { fill, here: prev.reached && !m.reached }
+  })
+})
+const hasMarker = computed(() => segments.value.some((seg) => seg?.here))
 
 // 缺資料時只問那 1 題（15.7）
 const birthYear = ref('')
@@ -178,28 +196,49 @@ function toggleFire() {
 
         <section class="card mt-5 p-6 sm:p-7">
           <h2 class="text-lg font-black">里程碑</h2>
-          <ol class="mt-4 grid gap-3 sm:grid-cols-4 sm:gap-4">
-            <li v-for="m in g.milestones" :key="m.index" class="flex items-center gap-3 sm:flex-col sm:gap-2 sm:text-center">
-              <span
-                class="flex h-14 w-14 shrink-0 items-center justify-center border-[3px] sm:h-[72px] sm:w-[72px]"
-                :class="m.reached ? 'border-forest-deep bg-sprout' : isNext(m.index) ? 'border-coin-deep bg-coin-soft' : 'border-dash bg-[#e6ece7]'"
-                aria-hidden="true"
-              >
-                <PixelIcon v-if="m.reached" name="flag" :size="30" class="text-forest-deep" />
-                <PixelIcon v-else-if="isNext(m.index)" name="coin" :size="32" />
-                <span v-else class="font-pixel text-3xl text-ink-mute">{{ m.index }}</span>
-              </span>
-              <div class="min-w-0 flex-1 sm:flex-none">
-                <p class="text-xs font-black" :class="m.reached ? 'text-moss' : isNext(m.index) ? 'text-coin-deep' : 'text-ink-mute'">第 {{ m.index }} 站</p>
-                <p class="font-black" :class="m.reached || isNext(m.index) ? 'text-ink' : 'text-ink-mute'">{{ m.label }}</p>
+          <!-- 手機一站一列、sm 一排 4 格；lg 以上（桌面）排成一條路線，站和站之間有進度線，目前所在那段掛「目前」標記（手機不顯示）。
+               標記放在路線上方那一排、用一根細線指到進度線，兩站之間很窄（1024px 約 60px）也放得下 -->
+          <ol class="mt-4 grid gap-3 sm:grid-cols-4 sm:gap-4 lg:flex lg:gap-0" :class="hasMarker ? 'lg:pt-10' : ''">
+            <li v-for="(m, i) in g.milestones" :key="m.index" class="lg:flex lg:items-start" :class="i > 0 ? 'lg:flex-1' : ''">
+              <div v-if="segments[i]" class="relative hidden h-[72px] flex-1 lg:block" aria-hidden="true">
+                <div class="absolute inset-x-1 top-1/2 flex h-1.5 -translate-y-1/2">
+                  <span class="h-full bg-moss" :style="{ width: `${segments[i].fill * 100}%` }" />
+                  <span v-if="segments[i].fill < 1" class="h-full flex-1 bg-[repeating-linear-gradient(90deg,var(--color-dash)_0_6px,transparent_6px_10px)]" />
+                </div>
+                <div
+                  v-if="segments[i].here"
+                  class="absolute bottom-[calc(50%+3px)] flex -translate-x-1/2 flex-col items-center"
+                  :style="{ left: `calc(0.25rem + (100% - 0.5rem) * ${segments[i].fill})` }"
+                >
+                  <span class="flex items-baseline gap-1.5 bg-forest-deep px-2 py-1 text-xs font-black whitespace-nowrap text-on-dark">
+                    目前<span class="font-pixel text-base leading-none text-coin">{{ formatAmount(g.currentAmount) }}</span>
+                  </span>
+                  <span class="h-10 w-[3px] bg-forest-deep" />
+                </div>
               </div>
-              <div class="text-right sm:text-center">
-                <p class="leading-none" :class="m.reached || isNext(m.index) ? 'text-ink' : 'text-ink-mute'">
-                  <span class="font-pixel text-2xl">{{ splitWan(m.amount).num }}</span> <span class="text-sm font-black">{{ splitWan(m.amount).unit }}</span>
-                </p>
-                <p class="mt-1 text-xs font-bold" :class="m.reached ? 'text-moss' : isNext(m.index) ? 'text-coin-deep' : 'text-ink-mute'">
-                  {{ m.reached ? '✓ 已達成' : isNext(m.index) ? '下一站' : '還沒到' }}
-                </p>
+              <div class="flex items-center gap-3 sm:flex-col sm:gap-2 sm:text-center lg:w-28 lg:flex-none">
+                <span
+                  class="flex h-14 w-14 shrink-0 items-center justify-center border-[3px] sm:h-[72px] sm:w-[72px]"
+                  :class="m.reached ? 'border-forest-deep bg-sprout' : isNext(m.index) ? 'border-coin-deep bg-coin-soft' : 'border-dash bg-[#e6ece7]'"
+                  aria-hidden="true"
+                >
+                  <PixelIcon v-if="m.reached" name="flag" :size="30" class="text-forest-deep" />
+                  <PixelIcon v-else-if="isNext(m.index)" name="coin" :size="32" />
+                  <!-- 還沒到的站是鎖頭，最後一站（財富自由）是城堡 -->
+                  <PixelIcon v-else :name="isLast(m.index) ? 'castle' : 'lock'" :size="isLast(m.index) ? 27 : 21" class="text-ink-mute" />
+                </span>
+                <div class="min-w-0 flex-1 sm:flex-none">
+                  <p class="text-xs font-black" :class="m.reached ? 'text-moss' : isNext(m.index) ? 'text-coin-deep' : 'text-ink-mute'">第 {{ m.index }} 站</p>
+                  <p class="font-black" :class="m.reached || isNext(m.index) ? 'text-ink' : 'text-ink-mute'">{{ m.label }}</p>
+                </div>
+                <div class="text-right sm:text-center">
+                  <p class="leading-none" :class="m.reached || isNext(m.index) ? 'text-ink' : 'text-ink-mute'">
+                    <span class="font-pixel text-2xl">{{ splitWan(m.amount).num }}</span> <span class="text-sm font-black">{{ splitWan(m.amount).unit }}</span>
+                  </p>
+                  <p class="mt-1 text-xs font-bold" :class="m.reached ? 'text-moss' : isNext(m.index) ? 'text-coin-deep' : 'text-ink-mute'">
+                    {{ m.reached ? '✓ 已達成' : isNext(m.index) ? '下一站' : isLast(m.index) ? '終點' : '還沒到' }}
+                  </p>
+                </div>
               </div>
             </li>
           </ol>
