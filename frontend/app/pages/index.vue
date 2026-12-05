@@ -121,7 +121,7 @@ const todayBills = computed(() => [
         <section v-else class="card mb-5 p-6 sm:p-7" :class="NEXT_STEP_TONE[data.nextStep.type]">
           <p class="inline-block bg-coin px-2.5 py-1 text-[13px] font-black text-ink">現在只需要做這一件事</p>
           <p v-if="data.nextStep.amount" class="mt-3 flex items-end gap-1.5 font-pixel leading-none" :class="data.nextStep.type === 'funding_gap' ? 'text-coin-soft' : 'text-coin'">
-            <span class="pb-1.5 text-2xl">NT$</span><span class="text-6xl sm:text-7xl">{{ formatAmount(data.nextStep.amount) }}</span>
+            <span class="pb-1.5 text-2xl">NT$</span><span class="min-w-0 text-5xl wrap-anywhere sm:text-7xl">{{ formatAmount(data.nextStep.amount) }}</span>
           </p>
           <p class="mt-3 leading-snug font-black" :class="data.nextStep.amount ? 'text-lg sm:text-xl' : 'text-3xl sm:text-4xl'">{{ data.nextStep.message }}</p>
           <div class="mt-5 flex flex-wrap items-end justify-between gap-3">
@@ -134,10 +134,11 @@ const todayBills = computed(() => [
           </div>
         </section>
 
-        <!-- ①② 可以分別隱藏（#117）；兩個都顯示時並排，只剩一個時佔滿整行。③ 一句下一步固定顯示 -->
+        <!-- ①② 可以分別隱藏（#117）；兩個都顯示時並排，只剩一個時佔滿整行。③ 一句下一步固定顯示。
+             grid-cols-1（minmax(0, 1fr)）：手機上欄寬不會被帳單名稱、金額撐開，truncate 才有作用 -->
         <div
           v-if="layout.isVisible('today-bills') || layout.isVisible('cash-gap')"
-          class="mb-8 grid gap-5"
+          class="mb-8 grid grid-cols-1 gap-5"
           :class="layout.isVisible('today-bills') && layout.isVisible('cash-gap') ? 'md:grid-cols-2' : ''"
         >
           <!-- ① 今天有什麼帳單要處理？逾期＋今天到期，附「去繳費」 -->
@@ -261,7 +262,7 @@ const todayBills = computed(() => [
         <!-- 帳戶合計、淨資產可以分別隱藏（#117）；兩個都顯示時並排，只剩一個時佔滿整行 -->
         <div
           v-if="layout.isVisible('accounts-total') || layout.isVisible('net-worth')"
-          class="mb-5 grid gap-5"
+          class="mb-5 grid grid-cols-1 gap-5"
           :class="layout.isVisible('accounts-total') && layout.isVisible('net-worth') ? 'sm:grid-cols-2' : ''"
         >
           <DashboardBlock code="accounts-total">
@@ -284,7 +285,7 @@ const todayBills = computed(() => [
         <!-- 帳單、貸款都顯示時並排；只剩一個時佔滿整行 -->
         <div
           v-if="layout.isVisible('upcoming-bills') || layout.isVisible('loans')"
-          class="grid gap-5"
+          class="grid grid-cols-1 gap-5"
           :class="layout.isVisible('upcoming-bills') && layout.isVisible('loans') ? 'md:grid-cols-2' : ''"
         >
           <!-- 帳單：逾期＋14 天內到期 -->

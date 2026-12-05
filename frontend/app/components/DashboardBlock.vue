@@ -21,10 +21,10 @@ async function hide() {
 </script>
 
 <template>
-  <!-- 編輯時用 grid 排標題列和內容，內容的 h-full 才會撐滿剩下的高度（並排的兩張卡一樣高） -->
+  <!-- 編輯時用 grid 排標題列和內容，內容的 h-full 才會撐滿剩下的高度（並排的兩張卡一樣高）；grid-cols-1 讓長名稱不會撐寬 -->
   <div
     v-if="layout.isVisible(code)"
-    :class="layout.editing.value ? 'grid grid-rows-[auto_1fr] gap-2 outline-2 outline-offset-4 outline-moss/50 outline-dashed' : ''"
+    :class="layout.editing.value ? 'grid grid-cols-1 grid-rows-[auto_1fr] gap-2 outline-2 outline-offset-4 outline-moss/50 outline-dashed' : ''"
   >
     <div v-if="layout.editing.value" class="flex items-center justify-between gap-2">
       <span class="truncate bg-forest-deep px-2 py-1 text-xs font-black text-on-dark">{{ label }}</span>

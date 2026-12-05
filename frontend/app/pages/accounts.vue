@@ -145,7 +145,8 @@ function balanceNote(a: Account) {
       @retry="list.reload"
     >
       <template #empty-action><AppButton @click="newType = undefined; editing = 'new'">新增帳戶</AppButton></template>
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <!-- grid-cols-1：手機上帳戶名稱很長時卡片不會超出畫面（名稱用 truncate 截掉） -->
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="a in visible" :key="a.id" class="card flex flex-col p-5" :class="{ 'opacity-60': !a.isActive }">
           <div class="flex items-start justify-between gap-2">
             <span class="flex h-12 w-12 shrink-0 items-center justify-center border-[3px] border-forest-deep" :class="tileOf(a).cls">

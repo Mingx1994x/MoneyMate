@@ -91,10 +91,11 @@ async function remove(l: Loan) {
           <p v-if="l.status === 'closed'" class="text-2xl font-black text-slate-500">已結清</p>
           <p v-else class="font-pixel text-4xl leading-tight">{{ formatMoney(l.outstandingBalance) }}</p>
 
-          <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
-            <div class="border-2 border-dash px-2.5 py-1.5"><dt class="text-xs text-slate-500">每月還款</dt><dd class="font-pixel text-xl leading-tight">{{ formatMoney(l.monthlyPayment) }}</dd></div>
-            <div class="border-2 border-dash px-2.5 py-1.5"><dt class="text-xs text-slate-500">繳款日</dt><dd class="font-black">每月 {{ l.paymentDay }} 號</dd></div>
-            <div class="border-2 border-dash px-2.5 py-1.5"><dt class="text-xs text-slate-500">結清日</dt><dd class="font-pixel text-xl leading-tight">{{ formatDate(l.endDate) }}</dd></div>
+          <!-- 手機上三格很窄：字級、內距縮小，金額真的太長時換行，不會超出虛線框 -->
+          <dl class="mt-3 grid grid-cols-3 gap-1.5 text-sm sm:gap-2">
+            <div class="min-w-0 border-2 border-dash px-1.5 py-1.5 sm:px-2.5"><dt class="text-xs text-slate-500">每月還款</dt><dd class="font-pixel text-lg leading-tight wrap-anywhere sm:text-xl">{{ formatMoney(l.monthlyPayment) }}</dd></div>
+            <div class="min-w-0 border-2 border-dash px-1.5 py-1.5 sm:px-2.5"><dt class="text-xs text-slate-500">繳款日</dt><dd class="font-black">每月 {{ l.paymentDay }} 號</dd></div>
+            <div class="min-w-0 border-2 border-dash px-1.5 py-1.5 sm:px-2.5"><dt class="text-xs text-slate-500">結清日</dt><dd class="font-pixel text-lg leading-tight wrap-anywhere sm:text-xl">{{ formatDate(l.endDate) }}</dd></div>
           </dl>
 
           <div
