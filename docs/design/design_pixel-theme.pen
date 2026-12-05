@@ -8442,7 +8442,7 @@
       "name": "Dashboard / Mobile",
       "clip": true,
       "width": 390,
-      "height": 2500,
+      "height": 2516,
       "fill": "$parchment",
       "layout": "vertical",
       "children": [
@@ -9236,8 +9236,8 @@
               "id": "Ge9D6",
               "name": "Month Head",
               "width": "fill_container",
-              "justifyContent": "space_between",
-              "alignItems": "center",
+              "layout": "vertical",
+              "gap": 8,
               "children": [
                 {
                   "type": "frame",
@@ -9751,7 +9751,9 @@
               "id": "Crbky",
               "name": "Month Note",
               "fill": "$ink-mute",
-              "content": "轉帳、繳卡費不算收支；未來日期的交易不算",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "轉帳、繳卡費不算收支；未來日期的交易不算。看其他月份時，標題列右邊會出現「回到當月」",
               "fontFamily": "$font-cn",
               "fontSize": 11,
               "fontWeight": "500"
@@ -12446,7 +12448,7 @@
           "name": "Quick Add",
           "layoutPosition": "absolute",
           "x": 302,
-          "y": 2326,
+          "y": 2342,
           "width": 76,
           "height": 76,
           "descendants": {
@@ -12460,7 +12462,7 @@
           "id": "s0Cvi",
           "layoutPosition": "absolute",
           "x": 0,
-          "y": 2416,
+          "y": 2432,
           "name": "Bottom Nav",
           "width": 390,
           "height": 84,

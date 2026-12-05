@@ -205,21 +205,26 @@ const todayBills = computed(() => [
         <!-- 月收支（W2 最小流程 ④）。順序：有收支 → 顯示數字；沒有現金／銀行帳戶 → 引導建立帳戶；都沒有 → 尚未有收支資料 -->
         <DashboardBlock code="monthly-summary" class="mb-6">
         <section>
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+          <!-- 桌面：標題、「回到當月」在左，月份切換在右，同一排。
+               手機：標題一排（「回到當月」靠右），月份切換換到下一排，不跟標題擠在一起 -->
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <div class="flex min-h-9 items-center gap-2">
               <h3 class="text-lg font-black">{{ monthLabel }}收支</h3>
               <span class="bg-forest-deep px-1.5 py-0.5 font-logo text-[11px] leading-none text-coin">{{ monthAbbr }}</span>
-              <AppButton v-if="!isCurrentMonth" size="sm" variant="soft" @click="backToCurrentMonth">回到當月</AppButton>
             </div>
-            <div class="flex items-stretch border-[3px] border-forest-deep bg-paper">
-              <button class="flex w-9 items-center justify-center bg-mint text-xs hover:bg-sprout-hi" aria-label="上個月" @click="shiftMonth(-1)">◀</button>
-              <span class="flex w-24 items-center justify-center font-pixel text-xl">{{ data.month }}</span>
-              <button
-                class="flex w-9 items-center justify-center bg-mint text-xs hover:bg-sprout-hi disabled:cursor-not-allowed disabled:bg-[#efece0] disabled:text-dash"
-                aria-label="下個月"
-                :disabled="isCurrentMonth"
-                @click="shiftMonth(1)"
-              >▶</button>
+            <AppButton v-if="!isCurrentMonth" class="ml-auto sm:ml-0" size="sm" variant="soft" @click="backToCurrentMonth">回到當月</AppButton>
+            <!-- 手機上 basis-full 讓月份切換自己一排 -->
+            <div class="basis-full sm:ml-auto sm:basis-auto">
+              <div class="flex w-fit items-stretch border-[3px] border-forest-deep bg-paper">
+                <button class="flex w-9 items-center justify-center bg-mint text-xs hover:bg-sprout-hi" aria-label="上個月" @click="shiftMonth(-1)">◀</button>
+                <span class="flex w-24 items-center justify-center font-pixel text-xl">{{ data.month }}</span>
+                <button
+                  class="flex w-9 items-center justify-center bg-mint text-xs hover:bg-sprout-hi disabled:cursor-not-allowed disabled:bg-[#efece0] disabled:text-dash"
+                  aria-label="下個月"
+                  :disabled="isCurrentMonth"
+                  @click="shiftMonth(1)"
+                >▶</button>
+              </div>
             </div>
           </div>
           <div v-if="!hasMonthlyRecords && !data.hasCashAccounts" class="card py-8 text-center">
