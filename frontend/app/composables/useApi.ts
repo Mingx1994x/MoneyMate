@@ -39,7 +39,7 @@ export function useApi() {
       if (err.statusCode === 401 && !path.startsWith('/auth/login')) {
         token.value = null
         me.value = null
-        clearNuxtState(USER_STATE_KEYS)
+        clearNuxtState(USER_STATE_KEYS, { reset: true })
         if (route.path !== '/login') await nuxtApp.runWithContext(() => navigateTo('/login'))
       }
       throw err
