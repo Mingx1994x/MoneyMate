@@ -7,6 +7,7 @@ import { errorText, fieldErrors } from '~/lib/api-error'
 import { normalizeAmount, validateAmount } from '~/lib/money'
 import type { Account, AccountType, CreateAccountBody } from '~/types/api'
 import { ACCOUNT_TYPE_ICON, ACCOUNT_TYPE_LABEL } from '~/utils/labels'
+import { PIXEL_SPRITES } from '~/utils/pixel-sprites'
 
 type AccountFormValues = Omit<CreateAccountBody, 'deductFromEstimate'>
 
@@ -40,6 +41,8 @@ const allowNegative = computed(() => isCard.value || !!props.initial?.isEstimate
 /** 跟後端一樣以字元（code point）計算，emoji 算 1 個字 */
 const charCount = (s: string) => Array.from(s).length
 const TYPES: AccountType[] = ['cash', 'bank', 'investment', 'credit_card']
+/** 類型按鈕的圖示一律放大 2 倍（四個圖示的格數不同：金幣 12、信用卡 11、其他 9），像素才會整齊 */
+const typeIconSize = (t: AccountType) => PIXEL_SPRITES[ACCOUNT_TYPE_ICON[t]].w * 2
 
 async function submit() {
   const f = form.value
@@ -88,7 +91,7 @@ async function submit() {
           :aria-pressed="form.accountType === t"
           @click="form.accountType = t"
         >
-          <span class="text-xl leading-none">{{ ACCOUNT_TYPE_ICON[t] }}</span>
+          <span class="flex h-6 items-center"><PixelIcon :name="ACCOUNT_TYPE_ICON[t]" :size="typeIconSize(t)" /></span>
           <span class="text-xs">{{ ACCOUNT_TYPE_LABEL[t] }}</span>
         </button>
       </div>

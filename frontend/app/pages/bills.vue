@@ -188,12 +188,12 @@ const pendingOfStopping = computed(() =>
 
     <!-- 提醒（不責備） -->
     <div v-if="overdue.length || dueSoon.length" class="mb-5 grid gap-3 sm:grid-cols-2">
-      <div v-if="overdue.length" class="rounded-2xl border border-rose-200 bg-rose-50 p-4">
-        <p class="font-semibold text-rose-800">有 {{ overdue.length }} 張帳單過了到期日</p>
+      <div v-if="overdue.length" class="notch border-[3px] border-tomato bg-tomato-soft p-4">
+        <p class="font-black text-rose-800">有 {{ overdue.length }} 張帳單過了到期日</p>
         <p class="mt-0.5 text-sm text-rose-700">{{ overdue.map((b) => b.name).join('、') }} — 繳了之後記得按「繳費」</p>
       </div>
-      <div v-if="dueSoon.length" class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-        <p class="font-semibold text-amber-900">14 天內有 {{ dueSoon.length }} 張帳單到期</p>
+      <div v-if="dueSoon.length" class="notch border-[3px] border-coin-deep bg-coin-soft p-4">
+        <p class="font-black text-amber-900">14 天內有 {{ dueSoon.length }} 張帳單到期</p>
         <p class="mt-0.5 text-sm text-amber-800">合計 {{ formatMoney(dueSoon.reduce((s, b) => s + Number(b.amount), 0)) }}</p>
       </div>
     </div>
@@ -211,12 +211,14 @@ const pendingOfStopping = computed(() =>
         @retry="bills.reload"
       >
         <template #empty-action><AppButton variant="secondary" @click="editing = 'new'">新增帳單</AppButton></template>
-        <ul class="divide-y divide-slate-100">
+        <ul class="divide-y-2 divide-dashed divide-dash px-1">
           <li v-for="b in visible" :key="b.id" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:flex-nowrap">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl">{{ CATEGORY_ICON[categoryCode(b.categoryId)] ?? '🧾' }}</div>
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-forest-deep bg-coin-soft text-forest-deep">
+              <PixelIcon :name="CATEGORY_ICON[categoryCode(b.categoryId)] ?? 'receipt'" :size="27" accent="#b9861f" />
+            </div>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-semibold text-slate-900">{{ b.name }}</span>
+                <span class="font-black text-slate-900">{{ b.name }}</span>
                 <AppBadge :tone="statusBadge(b).tone">{{ statusBadge(b).text }}</AppBadge>
                 <AppBadge v-if="b.recurrence !== 'none'" tone="blue">{{ RECURRENCE_LABEL[b.recurrence] }}</AppBadge>
               </div>
@@ -226,7 +228,7 @@ const pendingOfStopping = computed(() =>
                 <template v-if="b.note"> · {{ b.note }}</template>
               </p>
             </div>
-            <p class="num ml-auto text-lg font-bold">{{ formatMoney(b.amount) }}</p>
+            <p class="ml-auto font-pixel text-2xl leading-none">{{ formatMoney(b.amount) }}</p>
             <div class="flex w-full flex-wrap justify-end gap-1 sm:w-auto sm:flex-nowrap">
               <template v-if="b.status === 'pending'">
                 <AppButton size="sm" @click="openPay(b)">繳費</AppButton>
@@ -280,11 +282,11 @@ const pendingOfStopping = computed(() =>
           <template v-if="pendingOfStopping">目前待繳的是 {{ formatDate(pendingOfStopping.dueDate) }} 那一期：</template>
         </p>
         <button class="card w-full p-4 text-left hover:border-brand-500" @click="stop(true)">
-          <p class="font-semibold">這期還要繳</p>
+          <p class="font-black">這期還要繳</p>
           <p class="text-sm text-slate-500">保留這期，繳完之後就結束</p>
         </button>
         <button class="card w-full p-4 text-left hover:border-rose-400" @click="stop(false)">
-          <p class="font-semibold">這期也不用繳了</p>
+          <p class="font-black">這期也不用繳了</p>
           <p class="text-sm text-slate-500">刪除這期待繳帳單，現在就結束</p>
         </button>
       </div>

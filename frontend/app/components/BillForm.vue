@@ -8,6 +8,7 @@ import { addDays, addMonthsClamped, isValidDate, todayTaipei } from '~/lib/date'
 import { normalizeAmount, validateAmount } from '~/lib/money'
 import type { Bill, CreateBillBody, Recurrence, UpdateBillBody } from '~/types/api'
 import { CATEGORY_ICON } from '~/utils/labels'
+import { revealSelectedChip } from '~/utils/scroll-strip'
 
 const props = defineProps<{ initial?: Bill | null }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
@@ -15,7 +16,7 @@ const emit = defineEmits<{ saved: []; cancel: [] }>()
 const api = useApi()
 const toast = useToast()
 const { bump } = useDataVersion()
-const { usableAccounts, categoriesOf, accounts } = useLookups()
+const { usableAccounts, categoriesOf, accounts, categories } = useLookups()
 
 const paid = computed(() => props.initial?.status === 'paid')
 const maxDueDate = addMonthsClamped(todayTaipei(), 50 * 12)
@@ -35,6 +36,10 @@ const form = props.initial
 watch(() => accounts.data.value, () => {
   if (!form.value.accountId) form.value.accountId = usableAccounts.value.find((a) => a.accountType === 'bank')?.id ?? usableAccounts.value[0]?.id ?? ''
 })
+
+// 手機上分類一排左右滑：分類載入、這一排出現時，把已選的分類捲到看得到的地方（點分類時不捲）
+const categoryStrip = ref<HTMLElement>()
+watch([() => categories.data.value, categoryStrip], () => revealSelectedChip(categoryStrip.value), { flush: 'post' })
 
 /** 表單上有顯示錯誤的欄位（和後端 details.field 同名） */
 const FORM_FIELDS = ['name', 'amount', 'categoryId', 'accountId', 'dueDate', 'note']
@@ -120,17 +125,19 @@ const RECURRENCES = [
       </AppField>
 
       <AppField label="分類" :error="errors.categoryId" required>
-        <div class="grid grid-cols-4 gap-2 sm:grid-cols-5">
+        <!-- 手機：一排左右滑（露出半個按鈕提示還有更多）；桌面：一排 5 個的格狀 -->
+        <div ref="categoryStrip" class="-mx-1 flex snap-x gap-2 overflow-x-auto p-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:p-0">
           <button
             v-for="c in categoriesOf('expense')"
             :key="c.id"
             type="button"
-            class="chip flex-col gap-0.5 px-1 py-2"
+            class="chip w-16 shrink-0 snap-start flex-col gap-0.5 px-1 py-2 sm:w-auto"
             :class="form.categoryId === c.id ? 'chip-on' : 'chip-off'"
+            :aria-pressed="form.categoryId === c.id"
             @click="form.categoryId = c.id"
           >
-            <span class="text-lg leading-none">{{ CATEGORY_ICON[c.code] ?? '•' }}</span>
-            <span class="text-xs">{{ c.name }}</span>
+            <PixelIcon :name="CATEGORY_ICON[c.code] ?? 'tag'" :size="18" />
+            <span class="max-w-full truncate text-xs">{{ c.name }}</span>
           </button>
         </div>
       </AppField>
