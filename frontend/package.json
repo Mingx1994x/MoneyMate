@@ -17,8 +17,10 @@
     "api:types": "openapi-typescript ../backend/openapi.json -o app/types/openapi.ts"
   },
   "dependencies": {
+    "chart.js": "^4.6.2",
     "nuxt": "^4.1.0",
     "vue": "^3.5.0",
+    "vue-chartjs": "^5.3.7",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {

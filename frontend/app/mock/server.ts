@@ -21,7 +21,7 @@ import {
 import { DEMO_EMAIL, seedDemo } from './seed'
 
 export interface MockRequest {
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   path: string
   query?: Record<string, unknown>
   body?: unknown

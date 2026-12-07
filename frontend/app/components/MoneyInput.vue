@@ -16,8 +16,8 @@ function onInput(e: Event) {
 <template>
   <div class="relative">
     <span
-      class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-semibold text-slate-400"
-      :class="size === 'xl' ? 'text-xl' : 'text-sm'"
+      class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-pixel text-ink-mute"
+      :class="size === 'xl' ? 'text-2xl' : 'text-lg'"
     >NT$</span>
     <input
       :id="id"
@@ -29,7 +29,7 @@ function onInput(e: Event) {
       :aria-invalid="invalid || undefined"
       :autofocus="autofocus"
       class="field-input num"
-      :class="size === 'xl' ? 'py-4 pl-16 text-3xl font-bold' : 'pl-12'"
+      :class="size === 'xl' ? 'py-3 pl-16 font-pixel text-5xl leading-none' : 'pl-12'"
       @input="onInput"
     >
   </div>

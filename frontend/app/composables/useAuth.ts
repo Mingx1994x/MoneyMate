@@ -9,6 +9,13 @@ const TOKEN_KEY = 'moneymate-token'
  */
 const USER_KEY_PREFIXES = ['moneymate-draft:', 'moneymate-mem:']
 
+/**
+ * 跟使用者有關、存在頁面記憶體（useState）的畫面狀態，登出時一起清掉。
+ * 例如 Dashboard 編輯版面中直接登出，下一個帳號登入不能還在編輯狀態、也不能先看到上一個人的隱藏設定（#133 A 的審查）。
+ * 清的時候要帶 { reset: true }：設回初始值，不是刪成 undefined；登出當下頁面還在，刪掉的話 Dashboard 重新渲染會出錯。
+ */
+export const USER_STATE_KEYS = ['dashboard-layout-editing', 'dashboard-hidden-blocks']
+
 function clearUserStorage() {
   try {
     Object.keys(localStorage)
@@ -70,6 +77,7 @@ export function useAuth() {
     token.value = null
     me.value = null
     clearUserStorage()
+    clearNuxtState(USER_STATE_KEYS, { reset: true })
     await navigateTo('/login')
   }
 

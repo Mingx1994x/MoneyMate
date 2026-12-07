@@ -1,44 +1,230 @@
 @import "tailwindcss";
 
+/*
+ * 像素風主題（docs/design/design_pixel-theme.pen，組內投票選定）。
+ * 深綠側欄、羊皮紙底、金幣與寶石、雙層像素框；中文用 Noto Sans TC，數字用 Jersey 15，Logo 用 Silkscreen。
+ *
+ * 色盤對應：頁面原本用 Tailwind 的 slate／brand／rose／amber／emerald，這裡直接把這幾組色盤換成設計稿的顏色，
+ * 沒有改寫的元件（例如記帳表單）也會一起換成新風格。
+ *   slate   → 墨綠中性色（文字、分隔線、淡底）
+ *   brand   → 苔綠（連結、進度條）
+ *   rose    → 番茄紅（錯誤、逾期、支出）
+ *   amber   → 金幣色（提醒、即將到期）
+ *   emerald → 苔綠（成功、收入）
+ * 圓角全部拿掉，像素風一律用直角＋缺角（.card、按鈕）。
+ */
 @theme {
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
+  /* 數字（金額、日期）用像素字；中文字（例如「萬」）會落到 Noto Sans TC */
+  --font-pixel: "Jersey 15", "Noto Sans TC", ui-monospace, monospace;
+  --font-logo: "Silkscreen", "Noto Sans TC", ui-monospace, monospace;
+
+  /* 設計稿的顏色 */
+  --color-coin: #f2c230;
+  --color-coin-deep: #b9861f;
+  --color-coin-soft: #fff0c2;
+  --color-dash: #c9d9c3;
+  --color-forest: #13402b;
+  --color-forest-deep: #0c2a1c;
+  --color-forest-line: #2e6b4a;
+  --color-ink: #0c2a1c;
+  --color-ink-mute: #8a9a8f;
+  --color-ink-soft: #4d6457;
+  --color-mint: #ddf3d8;
+  --color-mint-line: #a9d9a4;
+  --color-moss: #2f7a4a;
+  --color-on-dark: #f4f8ec;
+  --color-on-dark-soft: #a9c7b2;
+  --color-paper: #fffdf6;
+  --color-parchment: #fbf5e3;
+  --color-sky: #6fb6e6;
+  --color-sprout: #8bd48f;
+  --color-sprout-hi: #c4efc1;
+  --color-tomato: #d23b2e;
+  --color-tomato-soft: #fbe1dc;
+
+  /* 色盤對應（見檔案開頭說明） */
+  --color-slate-50: #f7f1de;
+  --color-slate-100: #efe8d0;
+  --color-slate-200: #ddd6bb;
+  --color-slate-300: #c9c2a4;
+  --color-slate-400: #8a9a8f;
+  --color-slate-500: #66796d;
+  --color-slate-600: #4d6457;
+  --color-slate-700: #33503f;
+  --color-slate-800: #1e3b2c;
+  --color-slate-900: #0c2a1c;
+  --color-slate-950: #071a11;
+
+  --color-brand-50: #ddf3d8;
+  --color-brand-100: #c4efc1;
+  --color-brand-500: #4fa36a;
+  --color-brand-600: #2f7a4a;
+  --color-brand-700: #276a3f;
+  --color-brand-800: #13402b;
+
+  --color-rose-50: #fdeeea;
+  --color-rose-100: #fbe1dc;
+  --color-rose-200: #f4bfb6;
+  --color-rose-300: #ec9c90;
+  --color-rose-400: #e0685a;
+  --color-rose-500: #d23b2e;
+  --color-rose-600: #c0342a;
+  --color-rose-700: #9e2a20;
+  --color-rose-800: #7e2219;
+
+  --color-amber-50: #fff8e0;
+  --color-amber-100: #fff0c2;
+  --color-amber-200: #fbe08a;
+  --color-amber-300: #f7d263;
+  --color-amber-400: #f2c230;
+  --color-amber-500: #d9a521;
+  --color-amber-600: #b9861f;
+  --color-amber-700: #8f6414;
+  --color-amber-800: #6e4c0f;
+  --color-amber-900: #523809;
+
+  --color-emerald-50: #eaf7e6;
+  --color-emerald-100: #ddf3d8;
+  --color-emerald-200: #c4efc1;
+  --color-emerald-500: #3e9a5c;
+  --color-emerald-600: #2f7a4a;
+  --color-emerald-700: #276a3f;
+  --color-emerald-800: #1c5231;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: 4px 4px 0 0 rgb(12 42 28 / 0.25);
+  --shadow-xl: 6px 6px 0 0 rgb(12 42 28 / 0.25);
+
+  --animate-float: float 9s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
 }
 
 html,
 body {
-  background: #f6f7f9;
-  color: #0f172a;
+  background: var(--color-parchment);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
-/* 共用表單樣式：<input class="field-input"> */
+/* 缺角：四個角各切掉一格，做出像素框的樣子 */
+@utility notch {
+  clip-path: polygon(
+    3px 0,
+    calc(100% - 3px) 0,
+    calc(100% - 3px) 3px,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    3px calc(100% - 3px),
+    0 calc(100% - 3px),
+    0 3px,
+    3px 3px
+  );
+}
+
 @layer components {
+  /*
+   * 像素框：外框深綠、內框淺綠。缺角會切掉外側陰影，需要浮起來的效果時在外層加 drop-shadow。
+   * 其他配色：card-dark（深綠底、金框）、card-coin（金色）、card-mint（淺綠）、card-red（逾期）、card-orange（資金缺口）
+   */
+  .card {
+    --card-bg: var(--color-paper);
+    --card-edge: var(--color-forest-deep);
+    --card-inner: var(--color-mint-line);
+    @apply notch;
+    background: var(--card-bg);
+    border: 3px solid var(--card-edge);
+    box-shadow: inset 0 0 0 3px var(--card-inner);
+  }
+  .card-dark {
+    --card-bg: var(--color-forest-deep);
+    --card-edge: var(--color-coin);
+    --card-inner: var(--color-forest-line);
+    color: var(--color-on-dark);
+  }
+  .card-coin {
+    --card-bg: var(--color-coin-soft);
+    --card-edge: var(--color-coin-deep);
+    --card-inner: #fff8e0;
+  }
+  .card-mint {
+    --card-bg: var(--color-mint);
+    --card-inner: #f1fbee;
+  }
+  .card-red {
+    --card-bg: #a82a1f;
+    --card-edge: var(--color-coin);
+    --card-inner: #c9473a;
+    color: var(--color-on-dark);
+  }
+  .card-orange {
+    --card-bg: #8f4a0c;
+    --card-edge: var(--color-coin);
+    --card-inner: #b8650f;
+    color: var(--color-on-dark);
+  }
+
+  /* 共用表單樣式：<input class="field-input"> */
   .field-input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm outline-none transition
-      placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-100 disabled:text-slate-500;
+    @apply w-full border-[3px] border-forest-deep bg-paper px-3.5 py-2.5 text-base font-medium text-ink outline-none transition
+      placeholder:text-ink-mute disabled:border-dash disabled:bg-[#efece0] disabled:text-ink-mute;
+  }
+  .field-input:focus {
+    box-shadow: 0 0 0 3px rgb(242 194 48 / 0.6);
   }
   .field-input[aria-invalid="true"] {
-    @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/30;
+    @apply border-tomato;
   }
-  .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  .field-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(210 59 46 / 0.3);
   }
+
+  /* 大按鈕選項（問卷、快速記帳的分類） */
   .chip {
-    @apply inline-flex items-center justify-center rounded-xl border px-3 py-2 text-sm font-medium transition select-none;
+    @apply notch inline-flex items-center justify-center gap-1.5 border-[3px] border-forest-deep px-3 py-2 text-sm font-black transition select-none;
   }
   .chip-off {
-    @apply border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+    @apply bg-paper text-ink hover:bg-mint;
+    box-shadow: inset 0 0 0 3px var(--color-mint-line);
   }
   .chip-on {
-    @apply border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600;
+    @apply bg-sprout text-forest-deep;
+    box-shadow: inset 0 -5px 0 var(--color-moss);
   }
+
   .num {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* 區塊標題前的金幣小方塊＋右邊的虛線（Dashboard「報表」） */
+  .pixel-rule {
+    @apply h-[3px] flex-1 bg-dash;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float {
+    animation: none;
   }
 }

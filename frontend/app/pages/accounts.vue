@@ -7,9 +7,10 @@
  *   新增時不帶 deductFromEstimate（後端預設 false），刪除時不帶 addBackToEstimate
  */
 import { errorText } from '~/lib/api-error'
-import { formatMoney, toCents } from '~/lib/money'
+import { formatAmount, formatMoney, toCents } from '~/lib/money'
 import type { Account, DashboardSummary, ListResponse, UpdateAccountBody } from '~/types/api'
 import { ACCOUNT_TYPE_ICON, ACCOUNT_TYPE_LABEL } from '~/utils/labels'
+import type { PixelIconName } from '~/utils/pixel-sprites'
 
 const api = useApi()
 const toast = useToast()
@@ -22,6 +23,15 @@ const router = useRouter()
 const showInactive = ref(false)
 const list = useResource(() => api.get<ListResponse<Account>>('/accounts', { includeInactive: true }).then((r) => r.items))
 const summary = useResource(() => api.get<DashboardSummary>('/dashboard/summary'))
+
+// 帳戶卡片的像素圖示（設計稿）：現金金幣、銀行、投資長條圖、信用卡；舊的估計帳戶用寶箱
+const ACCOUNT_TILE: Record<Account['accountType'], { icon: PixelIconName; cls: string }> = {
+  cash: { icon: ACCOUNT_TYPE_ICON.cash, cls: 'bg-coin-soft' },
+  bank: { icon: ACCOUNT_TYPE_ICON.bank, cls: 'bg-mint text-forest-deep' },
+  investment: { icon: ACCOUNT_TYPE_ICON.investment, cls: 'bg-mint text-moss' },
+  credit_card: { icon: ACCOUNT_TYPE_ICON.credit_card, cls: 'bg-mint text-forest-deep' },
+}
+const tileOf = (a: Account) => (a.isEstimate ? { icon: 'chest' as const, cls: 'bg-coin-soft' } : ACCOUNT_TILE[a.accountType])
 
 const visible = computed(() => (list.data.value ?? []).filter((a) => showInactive.value || a.isActive))
 const inactiveCount = computed(() => (list.data.value ?? []).filter((a) => !a.isActive).length)
@@ -109,61 +119,69 @@ function balanceNote(a: Account) {
     </PageHeader>
 
     <!-- 帳戶合計與淨資產分開標示（數字來自後端） -->
-    <div class="mb-5 grid gap-3 sm:grid-cols-2">
-      <div class="card p-4">
-        <p class="text-sm text-slate-500">帳戶合計</p>
-        <p class="num mt-1 text-2xl font-bold">{{ summary.data.value ? formatMoney(summary.data.value.accountsTotal) : '…' }}</p>
-        <p class="mt-1 text-xs text-slate-500">啟用帳戶的餘額加總，含投資與信用卡欠款、不扣貸款</p>
+    <div class="mb-5 grid gap-4 sm:grid-cols-2">
+      <div class="card card-dark p-5">
+        <p class="text-sm font-bold text-on-dark-soft">帳戶合計</p>
+        <p class="mt-1 font-pixel text-4xl leading-tight">{{ summary.data.value ? formatMoney(summary.data.value.accountsTotal) : '…' }}</p>
+        <p class="mt-1 text-xs text-on-dark-soft">啟用帳戶的餘額加總，含投資與信用卡欠款、不扣貸款</p>
       </div>
-      <div class="card p-4">
-        <p class="text-sm text-slate-500">淨資產</p>
-        <p class="num mt-1 text-2xl font-bold">{{ !summary.data.value ? '…' : summary.data.value.netWorth === null ? '準備中' : formatMoney(summary.data.value.netWorth) }}</p>
-        <p class="mt-1 text-xs text-slate-500">所有帳戶餘額 − 還款中貸款的未償餘額</p>
+      <div class="card p-5">
+        <p class="text-sm font-bold text-ink-soft">淨資產</p>
+        <p
+          class="mt-1 font-pixel text-4xl leading-tight"
+          :class="summary.data.value?.netWorth && toCents(summary.data.value.netWorth) < 0 ? 'text-tomato' : ''"
+        >{{ !summary.data.value ? '…' : summary.data.value.netWorth === null ? '準備中' : formatMoney(summary.data.value.netWorth) }}</p>
+        <p class="mt-1 text-xs text-ink-mute">所有帳戶餘額 − 還款中貸款的未償餘額</p>
       </div>
     </div>
 
-    <div class="card overflow-hidden">
-      <StateView
-        :loading="list.loading.value"
-        :error="list.error.value"
-        :has-data="!!list.data.value"
-        :empty="visible.length === 0"
-        empty-title="還沒有帳戶"
-        empty-text="先建立一個帳戶，例如你的錢包或薪轉帳戶"
-        @retry="list.reload"
-      >
-        <template #empty-action><AppButton @click="newType = undefined; editing = 'new'">新增帳戶</AppButton></template>
-        <ul class="divide-y divide-slate-100">
-          <li v-for="a in visible" :key="a.id" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:flex-nowrap" :class="{ 'opacity-60': !a.isActive }">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl">{{ ACCOUNT_TYPE_ICON[a.accountType] }}</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-semibold text-slate-900">{{ a.name }}</span>
-                <AppBadge v-if="a.isEstimate" tone="violet">估計</AppBadge>
-                <AppBadge v-if="!a.isActive">已停用</AppBadge>
-              </div>
-              <p class="truncate text-xs text-slate-500">
-                {{ a.isEstimate ? '問卷填的存款（估計），可以直接修改金額' : ACCOUNT_TYPE_LABEL[a.accountType] }}{{ a.note && !a.isEstimate ? ` · ${a.note}` : '' }}
-              </p>
+    <StateView
+      :loading="list.loading.value"
+      :error="list.error.value"
+      :has-data="!!list.data.value"
+      :empty="visible.length === 0"
+      empty-title="還沒有帳戶"
+      empty-text="先建立一個帳戶，例如你的錢包或薪轉帳戶"
+      @retry="list.reload"
+    >
+      <template #empty-action><AppButton @click="newType = undefined; editing = 'new'">新增帳戶</AppButton></template>
+      <!-- grid-cols-1：手機上帳戶名稱很長時卡片不會超出畫面（名稱用 truncate 截掉） -->
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <li v-for="a in visible" :key="a.id" class="card flex flex-col p-5" :class="{ 'opacity-60': !a.isActive }">
+          <div class="flex items-start justify-between gap-2">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center border-[3px] border-forest-deep" :class="tileOf(a).cls">
+              <PixelIcon :name="tileOf(a).icon" :size="tileOf(a).icon === 'card' || tileOf(a).icon === 'chest' ? 30 : 26" />
+            </span>
+            <div class="flex flex-wrap justify-end gap-1">
+              <span class="px-1.5 py-0.5 text-[11px] font-black" :class="a.isEstimate ? 'bg-coin text-ink' : 'bg-forest-deep text-coin'">{{ a.isEstimate ? '估計' : ACCOUNT_TYPE_LABEL[a.accountType] }}</span>
+              <AppBadge v-if="!a.isActive">已停用</AppBadge>
             </div>
-            <div class="ml-auto text-right">
-              <p class="num text-lg font-bold" :class="toCents(a.currentBalance) < 0 ? 'text-rose-600' : 'text-slate-900'">{{ formatMoney(a.currentBalance) }}</p>
-              <p v-if="balanceNote(a)" class="text-xs" :class="balanceNote(a)!.cls">{{ balanceNote(a)!.text }}</p>
-            </div>
-            <div class="flex w-full justify-end gap-1 sm:w-auto">
-              <AppButton v-if="a.accountType === 'credit_card' && a.isActive" size="sm" variant="soft" @click="quick.open('card', a.id)">繳卡費</AppButton>
-              <AppButton v-if="a.isActive" size="sm" variant="ghost" @click="editing = a">編輯</AppButton>
-              <AppButton size="sm" variant="ghost" :loading="busy === a.id" @click="toggleActive(a)">{{ a.isActive ? '停用' : '啟用' }}</AppButton>
-              <!-- 有交易只能停用，沒有交易才顯示刪除（§17） -->
-              <AppButton v-if="!a.hasTransactions" size="sm" variant="ghost" class="text-rose-600" @click="remove(a)">刪除</AppButton>
-            </div>
-          </li>
-        </ul>
-      </StateView>
-    </div>
+          </div>
+          <p class="mt-3 truncate font-black text-ink">{{ a.name }}</p>
+          <p class="mt-1 font-pixel text-3xl leading-none" :class="toCents(a.currentBalance) < 0 ? 'text-tomato' : 'text-ink'">{{ formatAmount(a.currentBalance) }}</p>
+          <p v-if="balanceNote(a)" class="mt-1 text-xs font-bold" :class="balanceNote(a)!.cls">{{ balanceNote(a)!.text }}</p>
+          <p v-if="a.isEstimate || a.note" class="mt-1 truncate text-xs text-ink-mute">{{ a.isEstimate ? '問卷填的存款（估計），可以直接修改金額' : a.note }}</p>
+          <div class="mt-auto flex flex-wrap justify-end gap-1 pt-3">
+            <AppButton v-if="a.accountType === 'credit_card' && a.isActive" size="sm" variant="secondary" @click="quick.open('card', a.id)">繳卡費</AppButton>
+            <AppButton v-if="a.isActive" size="sm" variant="ghost" @click="editing = a">編輯</AppButton>
+            <AppButton size="sm" variant="ghost" :loading="busy === a.id" @click="toggleActive(a)">{{ a.isActive ? '停用' : '啟用' }}</AppButton>
+            <!-- 有交易只能停用，沒有交易才顯示刪除（§17） -->
+            <AppButton v-if="!a.hasTransactions" size="sm" variant="ghost" class="text-rose-600" @click="remove(a)">刪除</AppButton>
+          </div>
+        </li>
+        <li>
+          <button
+            class="flex h-full min-h-44 w-full flex-col items-center justify-center gap-2 border-[3px] border-dashed border-slate-300 text-sm font-black text-ink-mute transition hover:bg-mint hover:text-ink"
+            @click="newType = undefined; editing = 'new'"
+          >
+            <PixelIcon name="plus" :size="21" />新增帳戶
+          </button>
+        </li>
+      </ul>
+    </StateView>
 
     <label v-if="inactiveCount > 0" class="mt-3 flex items-center gap-2 text-sm text-slate-600">
-      <input v-model="showInactive" type="checkbox" class="h-4 w-4 accent-brand-700">
+      <input v-model="showInactive" type="checkbox" class="h-4 w-4 accent-forest">
       顯示已停用的帳戶（{{ inactiveCount }}）
     </label>
 
