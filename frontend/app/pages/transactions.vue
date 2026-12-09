@@ -174,7 +174,7 @@ function tileClass(t: Transaction) {
           <!-- 轉帳沒有分類：提示寫在選單裡，不另外加一行字，三個欄位才會對齊 -->
           <select id="f-cat" v-model="filters.categoryId" class="field-input" :disabled="filters.transactionType === 'transfer'">
             <option value="">{{ filters.transactionType === 'transfer' ? '轉帳沒有分類' : '全部' }}</option>
-            <option v-for="c in filterCategories" :key="c.id" :value="c.id">{{ c.name }}</option>
+            <option v-for="c in filterCategories" :key="c.id" :value="c.id">{{ c.isActive ? c.name : `${c.name}（已停用）` }}</option>
           </select>
         </AppField>
         <AppField label="帳戶" for="f-acc">

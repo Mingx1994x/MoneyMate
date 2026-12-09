@@ -7,7 +7,7 @@ import { errorText, fieldErrors } from '~/lib/api-error'
 import { addDays, addMonthsClamped, isValidDate, todayTaipei } from '~/lib/date'
 import { normalizeAmount, validateAmount } from '~/lib/money'
 import type { Bill, CreateBillBody, Recurrence, UpdateBillBody } from '~/types/api'
-import { CATEGORY_ICON } from '~/utils/labels'
+import { categoryIcon } from '~/utils/labels'
 import { revealSelectedChip } from '~/utils/scroll-strip'
 
 const props = defineProps<{ initial?: Bill | null }>()
@@ -17,6 +17,12 @@ const api = useApi()
 const toast = useToast()
 const { bump } = useDataVersion()
 const { usableAccounts, categoriesOf, accounts, categories } = useLookups()
+// 編輯舊帳單時，它的分類已經停用：多顯示這一顆並保持選取，沒改分類就能照常儲存（自訂分類 SPEC R9）
+const expenseCategories = computed(() => {
+  const list = categoriesOf('expense')
+  const orig = props.initial ? (categories.data.value ?? []).find((c) => c.id === props.initial!.categoryId) : undefined
+  return orig && !orig.isActive ? [orig, ...list] : list
+})
 
 const paid = computed(() => props.initial?.status === 'paid')
 const maxDueDate = addMonthsClamped(todayTaipei(), 50 * 12)
@@ -128,7 +134,7 @@ const RECURRENCES = [
         <!-- 手機：一排左右滑（露出半個按鈕提示還有更多）；桌面：一排 5 個的格狀 -->
         <div ref="categoryStrip" class="-mx-1 flex snap-x gap-2 overflow-x-auto p-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:p-0">
           <button
-            v-for="c in categoriesOf('expense')"
+            v-for="c in expenseCategories"
             :key="c.id"
             type="button"
             class="chip w-16 shrink-0 snap-start flex-col gap-0.5 px-1 py-2 sm:w-auto"
@@ -136,8 +142,8 @@ const RECURRENCES = [
             :aria-pressed="form.categoryId === c.id"
             @click="form.categoryId = c.id"
           >
-            <PixelIcon :name="CATEGORY_ICON[c.code ?? ''] ?? 'tag'" :size="18" />
-            <span class="max-w-full truncate text-xs">{{ c.name }}</span>
+            <PixelIcon :name="categoryIcon(c)" :size="18" />
+            <span class="max-w-full truncate text-xs">{{ c.isActive ? c.name : `${c.name}（已停用）` }}</span>
           </button>
         </div>
       </AppField>

@@ -51,3 +51,15 @@ export const CATEGORY_ICON: Record<string, PixelIconName> = {
   subscription: 'tv',
   other_expense: 'box',
 }
+
+/** 自訂分類沒有 code，圖示統一用 tag（11/28 會議：先固定一種，之後再考慮讓使用者選） */
+export const CUSTOM_CATEGORY_ICON: PixelIconName = 'tag'
+
+/** 每個人每種類型最多幾個啟用中的自訂分類（後端 R11，超過回 CATEGORY_LIMIT_REACHED） */
+export const CUSTOM_CATEGORY_LIMIT = 10
+
+/** 分類圖示：系統分類依 code，自訂分類（code 是 null）用 tag；找不到分類時用 fallback */
+export function categoryIcon(c: { code: string | null } | null | undefined, fallback: PixelIconName = 'tag'): PixelIconName {
+  if (!c) return fallback
+  return c.code === null ? CUSTOM_CATEGORY_ICON : (CATEGORY_ICON[c.code] ?? fallback)
+}
