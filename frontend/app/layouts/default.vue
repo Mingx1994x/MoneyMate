@@ -19,8 +19,10 @@ const NAV: { to: string; label: string; icon: PixelIconName }[] = [
   { to: '/accounts', label: '帳戶', icon: 'wallet' },
   { to: '/loans', label: '貸款', icon: 'bank' },
   { to: '/goal', label: '目標', icon: 'flag' },
+  { to: '/categories', label: '分類', icon: 'tag' },
 ]
-const MOBILE_NAV = NAV.filter((n) => n.to !== '/goal' && n.to !== '/loans')
+// 手機底部只放 4 個；貸款、目標在頂部，分類在「⋯」選單裡
+const MOBILE_NAV = NAV.filter((n) => n.to !== '/goal' && n.to !== '/loans' && n.to !== '/categories')
 const isActive = (to: string) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 
 // ---------- 中間那組漂浮道具：碰到內容就隱藏 ----------
@@ -214,6 +216,9 @@ async function resetAll() {
           <p class="font-black">{{ displayName }}</p>
           <p class="text-xs text-slate-500">{{ me?.email }}</p>
         </div>
+        <NuxtLink to="/categories" class="flex items-center gap-2 border-[3px] border-dash p-3 font-black text-ink md:hidden" @click="toolsOpen = false">
+          <PixelIcon name="tag" :size="18" />分類管理
+        </NuxtLink>
         <template v-if="isMock">
           <p class="pt-2 text-xs font-black tracking-wide text-slate-400 uppercase">Demo 工具（只在 Demo 版出現）</p>
           <label class="flex cursor-pointer items-center justify-between border-[3px] border-dash p-3">

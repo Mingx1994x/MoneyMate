@@ -11,7 +11,7 @@ import { errorText, fieldErrors } from '~/lib/api-error'
 import { formatDateShort, isValidDate, todayTaipei } from '~/lib/date'
 import { formatMoney, normalizeAmount, toCents, validateAmount } from '~/lib/money'
 import type { Transaction, TransactionBody, TransactionType } from '~/types/api'
-import { CATEGORY_ICON } from '~/utils/labels'
+import { CUSTOM_CATEGORY_LIMIT, categoryIcon } from '~/utils/labels'
 import { revealSelectedChip } from '~/utils/scroll-strip'
 
 type Kind = 'expense' | 'income' | 'transfer' | 'card'
@@ -102,10 +102,24 @@ const toOptions = computed(() => {
 const sortedCategories = computed(() => {
   if (isTransfer.value) return []
   const usage = mem.categoryUsage()
-  return [...categoriesOf(txType.value as 'income' | 'expense')].sort(
+  const list = [...categoriesOf(txType.value as 'income' | 'expense')].sort(
     (a, b) => (usage[b.id] ?? 0) - (usage[a.id] ?? 0) || a.sortOrder - b.sortOrder,
   )
+  // 編輯舊交易時，它的分類已經停用：多顯示這一顆並保持選取，沒改分類就能照常儲存（SPEC R9）
+  const orig = props.initial ? (categories.data.value ?? []).find((c) => c.id === props.initial!.categoryId) : undefined
+  return orig && !orig.isActive && orig.type === txType.value ? [orig, ...list] : list
 })
+
+// ---------- 在表單裡直接新增分類（自訂分類 SPEC 第四節、11/28 會議） ----------
+const addingCategory = ref(false)
+const canAddCategory = computed(() => !isEdit.value && !isTransfer.value)
+const customCount = computed(() => sortedCategories.value.filter((c) => c.code === null && c.isActive).length)
+function onCategoryCreated(c: { id: string }) {
+  addingCategory.value = false
+  // 建好就選起來，但不自動存：讓使用者確認後再按「記下來」
+  form.value.categoryId = c.id
+  errors.value.categoryId = undefined
+}
 // 手機上分類一排左右滑：分類載入、這一排出現時，把已選的分類捲到看得到的地方（點分類時不捲）
 const categoryStrip = ref<HTMLElement>()
 watch([() => categories.data.value, categoryStrip], () => revealSelectedChip(categoryStrip.value), { flush: 'post' })
@@ -168,6 +182,7 @@ const accountGuide = computed<{ title: string; text: string; actions: GuideActio
 function setKind(k: Kind) {
   form.value.kind = k
   errors.value = {}
+  addingCategory.value = false
 }
 
 function pickCategory(id: string) {
@@ -319,9 +334,23 @@ const summaryText = computed(() => {
           :aria-pressed="form.categoryId === c.id"
           @click="pickCategory(c.id)"
         >
-          <PixelIcon :name="CATEGORY_ICON[c.code ?? ''] ?? 'tag'" :size="18" />
-          <span class="max-w-full truncate text-xs">{{ c.name }}</span>
+          <PixelIcon :name="categoryIcon(c)" :size="18" />
+          <span class="max-w-full truncate text-xs">{{ c.isActive ? c.name : `${c.name}（已停用）` }}</span>
         </button>
+        <!-- 自訂分類滿 10 個就不顯示（後端也會擋）；改名、停用、刪除到分類頁 -->
+        <button
+          v-if="canAddCategory && !addingCategory && customCount < CUSTOM_CATEGORY_LIMIT"
+          type="button"
+          class="chip chip-off w-16 shrink-0 snap-start flex-col gap-0.5 border-dashed px-1 py-2 text-brand-700 sm:w-auto"
+          @click="addingCategory = true"
+        >
+          <span class="text-lg font-black leading-none">＋</span>
+          <span class="max-w-full truncate text-xs">新增分類</span>
+        </button>
+      </div>
+      <div v-if="addingCategory" class="mt-2 bg-slate-50 p-3">
+        <CategoryNameForm :type="txType as 'income' | 'expense'" compact @saved="onCategoryCreated" @cancel="addingCategory = false" />
+        <p class="mt-2 text-xs text-slate-500">自訂分類的圖示統一是標籤；改名、停用、刪除到 <NuxtLink to="/categories" class="underline" @click="emit('cancel')">分類</NuxtLink> 頁</p>
       </div>
       <p v-if="mode === 'quick'" class="mt-1 text-xs text-slate-400">填好金額後點分類就會直接存</p>
     </AppField>
