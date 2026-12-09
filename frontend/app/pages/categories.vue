@@ -138,7 +138,8 @@ async function remove(c: Category) {
               <AppBadge v-if="!c.isActive">已停用</AppBadge>
             </div>
             <div class="flex w-full justify-end gap-1 sm:w-auto">
-              <AppButton v-if="c.isActive" size="sm" variant="ghost" @click="editing = c">改名</AppButton>
+              <!-- 停用中也能改名：重新啟用時撞名（R7）要先改名 -->
+              <AppButton size="sm" variant="ghost" @click="editing = c">改名</AppButton>
               <AppButton size="sm" variant="ghost" :loading="busy === c.id" @click="toggleActive(c)">{{ c.isActive ? '停用' : '啟用' }}</AppButton>
               <AppButton size="sm" variant="ghost" class="text-rose-600" :disabled="busy === c.id" @click="remove(c)">刪除</AppButton>
             </div>
