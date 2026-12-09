@@ -3,13 +3,16 @@
  * 交易表單（B 主責）。同一個元件用在：
  * - 快速記帳（mode="quick"）：只要金額＋點分類，日期／帳戶／備註收在「更多」（PRD FR-09、§17）
  * - 轉帳、繳卡費（kind="transfer"／"card"）：繳卡費＝銀行 → 信用卡的轉帳，不算支出（§15.10）
+ *   繳卡費只從帳戶頁信用卡的「繳卡費」打開（start-kind="card"），只顯示繳卡費、不切換類型、不存草稿；
+ *   快速記帳只有支出／收入／轉帳（11/28 會議：卡費金額會跟著切到其他類型，所以分開）
  * - 交易頁的編輯（initial 有值）
  */
-import { errorText } from '~/lib/api-error'
+import { errorText, fieldErrors } from '~/lib/api-error'
 import { formatDateShort, isValidDate, todayTaipei } from '~/lib/date'
 import { formatMoney, normalizeAmount, toCents, validateAmount } from '~/lib/money'
 import type { Transaction, TransactionBody, TransactionType } from '~/types/api'
 import { CATEGORY_ICON } from '~/utils/labels'
+import { revealSelectedChip } from '~/utils/scroll-strip'
 
 type Kind = 'expense' | 'income' | 'transfer' | 'card'
 
@@ -31,6 +34,8 @@ const mem = useMemory()
 const { accounts, categories, usableAccounts, categoriesOf } = useLookups()
 
 const isEdit = computed(() => !!props.initial)
+// 繳卡費視窗：只有繳卡費一種，金額每次都依欠款重新帶入
+const isCardOnly = !props.initial && props.startKind === 'card'
 const today = todayTaipei()
 
 // ---------- 表單值（新增時會存草稿） ----------
@@ -45,17 +50,29 @@ function blank() {
     note: '',
   }
 }
-const draft = useDraft(`tx-${props.mode}`, blank)
-const form = isEdit.value ? ref(blank()) : draft.values
+// 草稿只用在快速記帳、交易頁的新增；編輯和繳卡費不存，避免卡費金額被帶到下次的快速記帳
+const useDraftHere = !isEdit.value && !isCardOnly
+const draft = useDraftHere ? useDraft(`tx-${props.mode}`, blank) : null
+const form = draft ? draft.values : ref(blank())
 if (props.initial) {
   const t = props.initial
   form.value = {
     kind: t.transactionType, amount: String(Number(t.amount)), categoryId: t.categoryId ?? '',
     accountId: t.accountId, toAccountId: t.toAccountId ?? '', transactionDate: t.transactionDate, note: t.note ?? '',
   }
-} else if (props.startKind !== 'expense' || props.cardId) {
-  form.value.kind = props.startKind
-  if (props.cardId) form.value.toAccountId = props.cardId
+} else {
+  if (props.startKind !== 'expense' || props.cardId) {
+    form.value.kind = props.startKind
+    if (props.cardId) form.value.toAccountId = props.cardId
+  }
+  // 改版前存的草稿可能停在繳卡費：快速記帳已經沒有這個類型，改回支出、清掉卡費帶入的金額
+  if (!isCardOnly && form.value.kind === 'card') {
+    form.value.kind = 'expense'
+    form.value.amount = ''
+    form.value.toAccountId = ''
+  }
+  // 日期一律從今天開始（AC-21）：草稿只留金額、分類等內容，日期不沿用上次選的；要補記別天的，在表單裡改
+  form.value.transactionDate = today
 }
 
 const showMore = ref(props.mode === 'full')
@@ -89,6 +106,9 @@ const sortedCategories = computed(() => {
     (a, b) => (usage[b.id] ?? 0) - (usage[a.id] ?? 0) || a.sortOrder - b.sortOrder,
   )
 })
+// 手機上分類一排左右滑：分類載入、這一排出現時，把已選的分類捲到看得到的地方（點分類時不捲）
+const categoryStrip = ref<HTMLElement>()
+watch([() => categories.data.value, categoryStrip], () => revealSelectedChip(categoryStrip.value), { flush: 'post' })
 const selectedCard = computed(() => (accounts.data.value ?? []).find((a) => a.id === form.value.toAccountId))
 const cardDebt = computed(() => (selectedCard.value ? Math.max(0, -toCents(selectedCard.value.currentBalance)) : 0))
 
@@ -115,6 +135,36 @@ watch(() => form.value.toAccountId, () => {
   if (form.value.kind === 'card' && cardDebt.value > 0 && !isEdit.value) form.value.amount = String(cardDebt.value / 100)
 })
 
+// ---------- 帳戶不夠用時的引導（D-A-009、AC-21） ----------
+// 完全沒有可用帳戶時，整個表單換成「建立帳戶」（下面 template 的第一個判斷）；
+// 這裡處理有帳戶、但不夠目前類型用的情況：顯示說明和新增按鈕，不顯示空的帳戶選單
+type GuideAction = { label: string; to: string }
+const accountGuide = computed<{ title: string; text: string; actions: GuideAction[] } | null>(() => {
+  if (isEdit.value) return null
+  const list = usableAccounts.value
+  if (form.value.kind === 'transfer' && list.length < 2) {
+    return {
+      title: '轉帳需要兩個帳戶',
+      text: `你目前只有「${list[0]?.name ?? ''}」一個帳戶，先新增另一個帳戶，才能在兩個帳戶之間轉帳。`,
+      actions: [{ label: '新增帳戶', to: '/accounts?new=1' }],
+    }
+  }
+  if (form.value.kind === 'card') {
+    const noCard = !list.some((a) => a.accountType === 'credit_card')
+    const noPayer = !list.some((a) => a.accountType === 'cash' || a.accountType === 'bank')
+    if (!noCard && !noPayer) return null
+    const actions: GuideAction[] = []
+    if (noCard) actions.push({ label: '新增信用卡帳戶', to: '/accounts?new=1&type=credit_card' })
+    if (noPayer) actions.push({ label: '新增現金或銀行帳戶', to: '/accounts?new=1&type=bank' })
+    return {
+      title: noCard && noPayer ? '還沒有信用卡，也沒有現金或銀行帳戶' : noCard ? '還沒有信用卡帳戶' : '還沒有現金或銀行帳戶',
+      text: '繳卡費是從現金或銀行帳戶付錢給信用卡，兩種帳戶都要有。',
+      actions,
+    }
+  }
+  return null
+})
+
 function setKind(k: Kind) {
   form.value.kind = k
   errors.value = {}
@@ -137,9 +187,17 @@ function validate() {
   if (isTransfer.value && !f.toAccountId) e.toAccountId = '請選擇轉入帳戶'
   if (isTransfer.value && f.toAccountId && f.toAccountId === f.accountId) e.toAccountId = '轉出和轉入不能是同一個帳戶'
   if (!isValidDate(f.transactionDate)) e.transactionDate = '請選擇有效的日期'
-  if (f.note.length > 200) e.note = '備註最多 200 字'
+  // 跟後端一樣以字元（code point）計算，emoji 算 1 個字
+  if (Array.from(f.note).length > 200) e.note = '備註最多 200 字'
+  return showErrors(e)
+}
+
+/** 表單上有顯示錯誤的欄位（和後端 details.field 同名） */
+const FORM_FIELDS = ['amount', 'categoryId', 'accountId', 'toAccountId', 'transactionDate', 'note']
+
+/** 顯示欄位錯誤；錯誤在「更多」裡面時自動展開 */
+function showErrors(e: Record<string, string | undefined>) {
   errors.value = e
-  // 錯誤在「更多」裡面時自動展開
   if (e.accountId || e.toAccountId || e.transactionDate || e.note) showMore.value = true
   return !Object.values(e).some(Boolean)
 }
@@ -167,23 +225,27 @@ async function submit() {
       mem.setLastCategoryId(body.transactionType, body.categoryId)
       mem.bumpCategory(body.categoryId)
     }
-    if (!isEdit.value) draft.clear()
+    draft?.clear()
     const label = f.kind === 'card' ? '繳卡費' : f.kind === 'transfer' ? '轉帳' : f.kind === 'income' ? '收入' : '支出'
     toast.success(`已${isEdit.value ? '更新' : '記下'}${label} ${formatMoney(body.amount)}`)
     bump()
     emit('saved', saved)
   } catch (e) {
-    submitError.value = errorText(e)
+    // 後端的欄位錯誤（details）顯示在對應的欄位下面，其他的顯示在表單上方
+    const fields = fieldErrors(e)
+    const shown = Object.keys(fields).filter((k) => FORM_FIELDS.includes(k))
+    if (shown.length) showErrors(fields)
+    else submitError.value = errorText(e)
   } finally {
     saving.value = false
   }
 }
 
+// 繳卡費不在這裡切換（只從帳戶頁打開）
 const KIND_OPTIONS = [
   { value: 'expense' as Kind, label: '支出' },
   { value: 'income' as Kind, label: '收入' },
   { value: 'transfer' as Kind, label: '轉帳' },
-  { value: 'card' as Kind, label: '繳卡費' },
 ]
 const accountLabel = (a: { name: string; currentBalance: string; isActive: boolean }) =>
   `${a.name}（${formatMoney(a.currentBalance)}）${a.isActive ? '' : '［已停用］'}`
@@ -195,7 +257,12 @@ const summaryText = computed(() => {
 </script>
 
 <template>
-  <div v-if="!accounts.data.value || !categories.data.value" class="space-y-3 py-2" aria-busy="true">
+  <!-- 帳戶或分類載入失敗：不要一直轉圈 -->
+  <div v-if="accounts.error.value || categories.error.value" class="py-6 text-center">
+    <p class="text-sm text-rose-700">{{ accounts.error.value ?? categories.error.value }}</p>
+    <AppButton variant="secondary" class="mt-3" @click="accounts.reload(); categories.reload()">重試</AppButton>
+  </div>
+  <div v-else-if="!accounts.data.value || !categories.data.value" class="space-y-3 py-2" aria-busy="true">
     <div class="h-10 animate-pulse rounded-xl bg-slate-100" />
     <div class="h-16 animate-pulse rounded-xl bg-slate-100" />
     <div class="h-24 animate-pulse rounded-xl bg-slate-100" />
@@ -212,11 +279,25 @@ const summaryText = computed(() => {
 
   <form v-else class="space-y-4" novalidate @submit.prevent="submit">
     <FormError :message="submitError" />
-    <p v-if="draft.hasDraft.value && !isEdit" class="text-xs text-slate-500">
-      已帶入上次沒存的內容 · <button type="button" class="underline" @click="draft.clear()">清除</button>
+    <p v-if="draft?.hasDraft.value" class="text-xs text-slate-500">
+      已帶入上次沒存的內容 · <button type="button" class="underline" @click="draft?.clear()">清除</button>
     </p>
 
-    <Segmented :model-value="form.kind" :options="isEdit ? KIND_OPTIONS.slice(0, 3) : KIND_OPTIONS" label="交易類型" @update:model-value="setKind" />
+    <Segmented v-if="!isCardOnly" :model-value="form.kind" :options="KIND_OPTIONS" label="交易類型" @update:model-value="setKind" />
+
+    <!-- 帳戶不夠目前的類型用：說明＋新增按鈕，不顯示空的選單（D-A-009）。切回支出、收入就能繼續記 -->
+    <div v-if="accountGuide" class="rounded-xl bg-slate-50 px-4 py-6 text-center">
+      <p class="font-semibold text-slate-800">{{ accountGuide.title }}</p>
+      <p class="mt-1 text-sm text-slate-500">{{ accountGuide.text }}</p>
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        <NuxtLink v-for="g in accountGuide.actions" :key="g.to" :to="g.to" @click="emit('cancel')">
+          <AppButton>{{ g.label }}</AppButton>
+        </NuxtLink>
+        <AppButton variant="secondary" @click="emit('cancel')">取消</AppButton>
+      </div>
+    </div>
+
+    <template v-else>
 
     <AppField label="金額" for="tx-amount" :error="errors.amount" required>
       <MoneyInput id="tx-amount" v-model="form.amount" :size="mode === 'quick' ? 'xl' : 'md'" :invalid="!!errors.amount" autofocus />
@@ -227,18 +308,19 @@ const summaryText = computed(() => {
 
     <!-- 分類按鈕（常用的排前面） -->
     <AppField v-if="!isTransfer" label="分類" :error="errors.categoryId" required>
-      <div class="grid grid-cols-4 gap-2 sm:grid-cols-5">
+      <!-- 手機：一排左右滑（露出半個按鈕提示還有更多）；桌面：一排 5 個的格狀 -->
+      <div ref="categoryStrip" class="-mx-1 flex snap-x gap-2 overflow-x-auto p-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:p-0">
         <button
           v-for="c in sortedCategories"
           :key="c.id"
           type="button"
-          class="chip flex-col gap-0.5 px-1 py-2"
+          class="chip w-16 shrink-0 snap-start flex-col gap-0.5 px-1 py-2 sm:w-auto"
           :class="form.categoryId === c.id ? 'chip-on' : 'chip-off'"
           :aria-pressed="form.categoryId === c.id"
           @click="pickCategory(c.id)"
         >
-          <span class="text-lg leading-none">{{ CATEGORY_ICON[c.code] ?? '•' }}</span>
-          <span class="text-xs">{{ c.name }}</span>
+          <PixelIcon :name="CATEGORY_ICON[c.code] ?? 'tag'" :size="18" />
+          <span class="max-w-full truncate text-xs">{{ c.name }}</span>
         </button>
       </div>
       <p v-if="mode === 'quick'" class="mt-1 text-xs text-slate-400">填好金額後點分類就會直接存</p>
@@ -256,7 +338,6 @@ const summaryText = computed(() => {
           <option value="" disabled>請選擇</option>
           <option v-for="a in toOptions" :key="a.id" :value="a.id">{{ accountLabel(a) }}</option>
         </select>
-        <p v-if="form.kind === 'card' && toOptions.length === 0" class="mt-1 text-xs text-amber-700">還沒有信用卡帳戶</p>
       </AppField>
     </div>
 
@@ -280,7 +361,7 @@ const summaryText = computed(() => {
         </select>
       </AppField>
       <AppField label="備註" for="tx-note" :error="errors.note" class="sm:col-span-2">
-        <input id="tx-note" v-model="form.note" type="text" maxlength="200" class="field-input" placeholder="選填，例如：午餐">
+        <input id="tx-note" v-model="form.note" type="text" class="field-input" placeholder="選填，例如：午餐">
       </AppField>
     </div>
 
@@ -290,5 +371,6 @@ const summaryText = computed(() => {
         {{ isEdit ? '儲存修改' : form.kind === 'card' ? '繳卡費' : '記下來' }}
       </AppButton>
     </div>
+    </template>
   </form>
 </template>

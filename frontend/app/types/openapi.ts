@@ -261,7 +261,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 【未實作】繳費
+         * 繳費
          * @description body 可以是空的：paidAmount 預設帳單的 amount，paidDate 預設台北今天；paidDate 晚於台北今天回 PAID_DATE_IN_FUTURE。
          *
          *     在同一個資料庫交易內：建立一筆支出（帳戶、分類沿用帳單，金額是 paidAmount，日期是 paidDate；不檢查餘額）、帳單改為已繳；recurrence 不是 none 時建立下一期待繳帳單，放在 nextBill（不重複時是 null）。
@@ -287,7 +287,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 【未實作】取消繳費
+         * 取消繳費
          * @description 刪除這張帳單產生的支出、帳單改回待繳並清空 paidAmount、paidDate；同系列的待繳帳單（繳費時產生的下一期）一起刪除。
          *
          *     同系列的待繳帳單已經是不重複（停止重複時保留），或系列已經沒有待繳帳單（停止重複時刪除，或直接刪除待繳帳單）時，改回待繳的這張也改成不重複（dueMonth 改成 null），再繳費不會產生下一期。
@@ -311,7 +311,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * 【未實作】停止重複
+         * 停止重複
          * @description 從系列的任何一張（包括已繳的歷史期）都可以停止，處理的是同系列的待繳帳單：keepCurrent 是 true 時保留它、改成不重複（dueMonth 改成 null）；false 時刪除它。已繳的歷史都不動。
          *
          *     系列沒有待繳帳單時什麼都不做，回 stopped: false、bill: null。
@@ -370,8 +370,8 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * 【未實作】刪除帳戶
-         * @description 只限沒有任何交易（轉出或轉入）、也沒有被帳單使用的帳戶，否則回 ACCOUNT_IN_USE，請改用停用。
+         * 刪除帳戶
+         * @description 只限沒有任何交易（轉出或轉入）、也沒有被帳單使用的帳戶，否則回 ACCOUNT_IN_USE，請改用停用。估計帳戶也可以刪除（D-D-004）。
          *
          *     帶 addBackToEstimate=true 而且帳戶有 deductedFromEstimate 時，在同一個資料庫交易內把金額加回估計帳戶；估計帳戶已停用就重新啟用（PRD 15.9）。沒帶或 false 時不加回。
          */
@@ -379,7 +379,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * 【未實作】修改、停用或重新啟用帳戶
+         * 修改、停用或重新啟用帳戶
          * @description 沒傳的欄位保持原值；note 傳 null 代表清空，其他欄位傳 null 回 400。accountType 不能改。
          *
          *     停用的帳戶只能重新啟用：請求只帶 isActive = true 時通過；帶了其他欄位回 ACCOUNT_INACTIVE（先重新啟用，再修改）。
@@ -407,81 +407,6 @@ export interface paths {
          *     type 不是 income／expense 時回 400 VALIDATION_FAILED（field: type）。
          */
         get: operations["Categories_findAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/onboarding": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 【未實作】送出問卷（建立目標與估計帳戶）
-         * @description 同一個資料庫交易內：建立目標（targetAmount ＝ monthlySpending × 300），並呼叫 C 的 createAccount 建立估計帳戶「現有資產（估計）」（bank、isEstimate: true、餘額 ＝ currentAssets，跳過時為 0）。
-         *
-         *     已經完成過問卷回 409 ONBOARDING_ALREADY_DONE（兩個請求同時送出時，也只會有一個成功）。
-         *
-         *     回傳和 GET /goal/progress 相同的內容，前端可以直接顯示目標頁。
-         */
-        post: operations["Onboarding_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/goal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 取得目標設定 */
-        get: operations["Goals_findOne"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * 修改目標（每月花費、出生年、自估每月儲蓄）
-         * @description 沒傳的欄位保持原值；birthYear、estMonthlySaving 傳 null 代表清空，monthlySpending 傳 null 回 400。
-         *
-         *     改了 monthlySpending 時，targetAmount 由後端重算為 × 300（前端不能直接改目標金額）。
-         *
-         *     birthYear 晚於台北的今年回 VALIDATION_FAILED（field: birthYear）。
-         */
-        patch: operations["Goals_update"];
-        trace?: never;
-    };
-    "/api/v1/goal/progress": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * 【未實作】目標進度與財富自由年齡
-         * @description 目前金額 ＝ 帳戶合計（PRD 15.1：啟用帳戶、含估計帳戶與信用卡負值、不扣貸款、不含未來交易），「今天」用台北時間。
-         *
-         *     里程碑照 PRD 15.4；財富自由年齡照 PRD 15.7（實質報酬 3.92%、年儲蓄年底投入、100 歲上限）。驗算案例：40 歲、年支出 60 萬、年儲蓄 60 萬、資產 500 萬 → 51 歲。
-         *
-         *     年儲蓄：有 3 個以上完整月的記帳時，用最近最多 6 個完整月的平均（savingSource: actual）；否則用 estMonthlySaving（estimate）；都沒有時 fireAgeStatus 是 need_saving。
-         *
-         *     狀態的判斷順序：achieved → need_birth_year → need_saving → unreachable → over_100 → ok。已達成（現在資產 ≥ FIRE 目標）不需要出生年和儲蓄，所以最先判斷，沒填出生年也是 achieved（PRD 15.7）；其他狀態 fireAge 是 null。
-         */
-        get: operations["Goals_progress"];
         put?: never;
         post?: never;
         delete?: never;
@@ -537,14 +462,14 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * 【未實作】刪除交易
+         * 刪除交易
          * @description 帳單產生的交易回 BILL_LINKED_TRANSACTION（請到帳單取消繳費）；轉出或轉入帳戶停用時回 ACCOUNT_INACTIVE。
          */
         delete: operations["Transactions_remove"];
         options?: never;
         head?: never;
         /**
-         * 【未實作】修改交易
+         * 修改交易
          * @description 沒傳的欄位保持原值；categoryId、toAccountId、note 傳 null 代表清空，其他欄位傳 null 回 400。
          *
          *     可以改交易類型：用「原值合併請求」後的結果檢查欄位規則（同新增），例如支出改轉帳時要帶 toAccountId，並把 categoryId 設成 null。
@@ -552,6 +477,83 @@ export interface paths {
          *     帳單產生的交易回 BILL_LINKED_TRANSACTION。原本或修改後的帳戶（轉出、轉入任一方）是停用帳戶時回 ACCOUNT_INACTIVE（PRD 15.11）。
          */
         patch: operations["Transactions_update"];
+        trace?: never;
+    };
+    "/api/v1/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 送出問卷（建立目標與「現有存款」帳戶）
+         * @description 同一個資料庫交易內：建立目標（targetAmount ＝ monthlySpending × 300）；currentAssets > 0 時，再呼叫 C 的 createAccount 建立一般的銀行帳戶「現有存款」（餘額 ＝ currentAssets）。不建立估計帳戶；跳過 Q2（省略、null）或填 0 時不建立帳戶（D-D-004）。
+         *
+         *     已經完成過問卷回 409 ONBOARDING_ALREADY_DONE（兩個請求同時送出時，也只會有一個成功）。
+         *
+         *     回傳和 GET /goal/progress 相同的內容，前端可以直接顯示目標頁。
+         */
+        post: operations["Onboarding_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 取得目標設定 */
+        get: operations["Goals_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 修改目標（每月花費、出生年、自估每月儲蓄）
+         * @description 沒傳的欄位保持原值；birthYear、estMonthlySaving 傳 null 代表清空，monthlySpending 傳 null 回 400。
+         *
+         *     改了 monthlySpending 時，targetAmount 由後端重算為 × 300（前端不能直接改目標金額）。
+         *
+         *     birthYear 晚於台北的今年回 VALIDATION_FAILED（field: birthYear）。
+         */
+        patch: operations["Goals_update"];
+        trace?: never;
+    };
+    "/api/v1/goal/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 目標進度與財富自由年齡
+         * @description 目前金額 ＝ 帳戶合計（PRD 15.1：啟用帳戶、含估計帳戶與信用卡負值、不扣貸款、不含未來交易），「今天」用台北時間。
+         *
+         *     里程碑照 PRD 15.4；財富自由年齡照 PRD 15.7（實質報酬 3.92%、年儲蓄年底投入、100 歲上限）。驗算案例：40 歲、年支出 60 萬、年儲蓄 60 萬、資產 500 萬 → 51 歲。
+         *
+         *     年儲蓄：最近 6 個完整月（不含本月）裡有記帳（收入或支出不是 0）的月有 3 個以上時，用那些月的平均（收入 − 支出）× 12（savingSource: actual），沒記帳的月不算進平均；否則用 estMonthlySaving × 12（estimate）；都沒有時 fireAgeStatus 是 need_saving。
+         *
+         *     狀態的判斷順序：achieved → need_birth_year → need_saving → unreachable → over_100 → ok。已達成（現在資產 ≥ FIRE 目標）不需要出生年和儲蓄，所以最先判斷，沒填出生年也是 achieved（PRD 15.7）；其他狀態 fireAge 是 null。
+         *
+         *     推算達成日 finishEstimate（PRD 15.6）：每月儲蓄和上面的年儲蓄同一個來源（÷ 12 前的值）；所需月數 ＝（目標 − 目前）÷ 每月儲蓄，無條件進位，預計達成月 ＝ 台北的本月 ＋ 所需月數。判斷順序：achieved → need_saving → unreachable（每月儲蓄 ≤ 0）→ over_50_years（> 600 個月）→ ok；不是 ok 時 monthsLeft、finishMonth 是 null。
+         */
+        get: operations["Goals_progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/dashboard/summary": {
@@ -571,6 +573,72 @@ export interface paths {
          */
         get: operations["Dashboard_summary"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 月收支趨勢（最近 N 個完整月）
+         * @description 回傳最近 months 個完整月的收入、支出合計（D-A-005、US-14），不含台北本月，由舊到新排序。例：台北今天 2026-11-20、months=6 → 2026-05～2026-10。
+         *
+         *     規則與 summary 的本月收支相同（PRD 15.2）：只加收入、支出，不含轉帳與繳卡費；停用帳戶的交易也算。沒有交易的月也會回傳，收支都是 "0.00"。
+         *
+         *     回應包一層 { items: [...] }，和其他不分頁的列表相同。
+         */
+        get: operations["Dashboard_trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 取得 Dashboard 隱藏的區塊
+         * @description 可以隱藏的區塊：第一屏 today-bills、cash-gap；報表 monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend。一句下一步、快速記帳固定顯示，沒有代碼（D-A-008）。
+         *
+         *     只存「隱藏」的清單：之後新增的區塊不在清單裡，預設就會顯示。隱藏只影響畫面，/dashboard/summary 照常計算所有區塊（nextStep 也照常判斷逾期帳單）。
+         *
+         *     hiddenBlocks 一律去重、依上面列的固定順序回傳，不代表畫面上的順序。
+         *
+         *     token 對應的使用者不存在時（例如資料庫被重設）回 401 AUTH_UNAUTHENTICATED，和 /auth/me 相同。
+         *
+         *     還沒設定過時回 []（全部顯示）。資料庫裡已經不存在的舊代碼會被過濾掉。
+         */
+        get: operations["DashboardLayout_getLayout"];
+        /**
+         * 更新 Dashboard 隱藏的區塊（整份取代）
+         * @description 可以隱藏的區塊：第一屏 today-bills、cash-gap；報表 monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend。一句下一步、快速記帳固定顯示，沒有代碼（D-A-008）。
+         *
+         *     只存「隱藏」的清單：之後新增的區塊不在清單裡，預設就會顯示。隱藏只影響畫面，/dashboard/summary 照常計算所有區塊（nextStep 也照常判斷逾期帳單）。
+         *
+         *     hiddenBlocks 一律去重、依上面列的固定順序回傳，不代表畫面上的順序。
+         *
+         *     token 對應的使用者不存在時（例如資料庫被重設）回 401 AUTH_UNAUTHENTICATED，和 /auth/me 相同。
+         *
+         *     送整份清單、整份取代，[] 代表全部顯示。順序不影響結果，重複的代碼會去重；回傳整理後存進資料庫的清單。
+         *
+         *     不認得的代碼、不是陣列、超過 20 個元素回 VALIDATION_FAILED（field: hiddenBlocks）。去重後 6 個報表區塊全部隱藏時回 DASHBOARD_REPORT_REQUIRED（field: hiddenBlocks），設定不變。
+         */
+        put: operations["DashboardLayout_updateLayout"];
         post?: never;
         delete?: never;
         options?: never;
@@ -633,7 +701,7 @@ export interface components {
          * @description 前端只用這個判斷；遇到不認得的代碼時顯示 message
          * @enum {string}
          */
-        ErrorCode: "AUTH_UNAUTHENTICATED" | "BAD_REQUEST" | "CONFLICT" | "FORBIDDEN" | "INTERNAL_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNSUPPORTED_MEDIA_TYPE" | "VALIDATION_FAILED" | "AMOUNT_INVALID" | "AMOUNT_NEGATIVE" | "AMOUNT_NOT_POSITIVE" | "AMOUNT_OVERFLOW" | "NAME_INVALID" | "AUTH_EMAIL_TAKEN" | "AUTH_INVALID_CREDENTIALS" | "ONBOARDING_ALREADY_DONE" | "ONBOARDING_REQUIRED" | "ACCOUNT_DEACTIVATE_BLOCKED" | "ACCOUNT_IN_USE" | "ACCOUNT_INACTIVE" | "ACCOUNT_NOT_FOUND" | "OPENING_BALANCE_NEGATIVE" | "CATEGORY_NOT_FOUND" | "CATEGORY_TYPE_MISMATCH" | "BILL_LINKED_TRANSACTION" | "TRANSACTION_FIELDS_MISMATCH" | "TRANSACTION_NOT_FOUND" | "TRANSFER_SAME_ACCOUNT" | "BILL_ALREADY_PAID" | "BILL_NOT_FOUND" | "BILL_NOT_PAID" | "NEXT_BILL_ALREADY_PAID" | "PAID_DATE_IN_FUTURE" | "LOAN_END_DATE_IN_PAST" | "LOAN_MONTHLY_PAYMENT_REQUIRED" | "LOAN_NOT_FOUND";
+        ErrorCode: "AUTH_UNAUTHENTICATED" | "BAD_REQUEST" | "CONFLICT" | "FORBIDDEN" | "INTERNAL_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "UNSUPPORTED_MEDIA_TYPE" | "VALIDATION_FAILED" | "AMOUNT_INVALID" | "AMOUNT_NEGATIVE" | "AMOUNT_NOT_POSITIVE" | "AMOUNT_OVERFLOW" | "NAME_INVALID" | "AUTH_EMAIL_TAKEN" | "AUTH_INVALID_CREDENTIALS" | "ONBOARDING_ALREADY_DONE" | "ONBOARDING_REQUIRED" | "ACCOUNT_DEACTIVATE_BLOCKED" | "ACCOUNT_IN_USE" | "ACCOUNT_INACTIVE" | "ACCOUNT_NOT_FOUND" | "OPENING_BALANCE_NEGATIVE" | "CATEGORY_NOT_FOUND" | "CATEGORY_TYPE_MISMATCH" | "BILL_LINKED_TRANSACTION" | "TRANSACTION_FIELDS_MISMATCH" | "TRANSACTION_NOT_FOUND" | "TRANSFER_SAME_ACCOUNT" | "DASHBOARD_REPORT_REQUIRED" | "BILL_ALREADY_PAID" | "BILL_NOT_FOUND" | "BILL_NOT_PAID" | "NEXT_BILL_ALREADY_PAID" | "PAID_DATE_IN_FUTURE" | "LOAN_END_DATE_IN_PAST" | "LOAN_MONTHLY_PAYMENT_REQUIRED" | "LOAN_NOT_FOUND";
         ErrorDetailDto: {
             /**
              * @description 請求中的屬性路徑，與送出的 camelCase 名稱相同
@@ -1206,180 +1274,6 @@ export interface components {
         CategoryListResponseDto: {
             items: components["schemas"]["CategoryResponseDto"][];
         };
-        CreateOnboardingDto: {
-            /**
-             * @description 財富自由後每月想花多少，整數 1,000–333,000
-             * @example 40000
-             */
-            monthlySpending: number;
-            /**
-             * @description 現在大概有多少存款，整數 0–100,000,000；省略或 null 代表跳過（當作 0）
-             * @example 800000
-             */
-            currentAssets?: number | null;
-        };
-        MilestoneDto: {
-            /**
-             * @description 第幾站，從 1 開始
-             * @example 1
-             */
-            index: number;
-            /**
-             * @description 這一站的金額，金額字串
-             * @example 100000.00
-             */
-            amount: string;
-            /** @example 緊急預備金 */
-            label: string;
-            /**
-             * @description 目前金額 ≥ 這一站
-             * @example true
-             */
-            reached: boolean;
-        };
-        NextMilestoneDto: {
-            /**
-             * @description 第幾站，從 1 開始
-             * @example 1
-             */
-            index: number;
-            /**
-             * @description 這一站的金額，金額字串
-             * @example 100000.00
-             */
-            amount: string;
-            /** @example 緊急預備金 */
-            label: string;
-            /**
-             * @description 目前金額 ≥ 這一站
-             * @example true
-             */
-            reached: boolean;
-            /**
-             * @description 再存多少就到這一站，金額字串，> 0
-             * @example 200000.00
-             */
-            remaining: string;
-        };
-        /** @enum {string} */
-        FireAgeStatus: "ok" | "achieved" | "need_birth_year" | "need_saving" | "unreachable" | "over_100";
-        /**
-         * @description 年儲蓄的來源；annualSaving 是 null 時也是 null
-         * @enum {string}
-         */
-        SavingSource: "actual" | "estimate";
-        FireAssumptionsDto: {
-            /**
-             * @description 年支出 ＝ 每月花費 × 12，金額字串
-             * @example 480000.00
-             */
-            annualSpending: string;
-            /**
-             * @description 年儲蓄，金額字串；沒有實際記帳也沒有自估值時是 null
-             * @example 180000.00
-             */
-            annualSaving: string | null;
-            /**
-             * @description 年儲蓄的來源；annualSaving 是 null 時也是 null
-             * @example estimate
-             */
-            savingSource: components["schemas"]["SavingSource"] | null;
-            /**
-             * @description 現在資產 ＝ 帳戶合計（未扣除貸款），金額字串
-             * @example 800000.00
-             */
-            currentAssets: string;
-            /**
-             * @description 年齡 ＝ 台北的今年 − 出生年；沒有出生年時是 null
-             * @example 36
-             */
-            age: number | null;
-        };
-        GoalProgressDto: {
-            /**
-             * @description 目標金額，金額字串
-             * @example 12000000.00
-             */
-            targetAmount: string;
-            /**
-             * @description 目前金額 ＝ 帳戶合計（PRD 15.1），可為負，金額字串
-             * @example 800000.00
-             */
-            currentAmount: string;
-            /**
-             * @description 還差多少 ＝ max(0, 目標 − 目前)，金額字串
-             * @example 11200000.00
-             */
-            remaining: string;
-            /**
-             * @description 達成百分比，小數一位；≤ 0 時 0，≥ 目標時 100
-             * @example 6.7
-             */
-            percent: number;
-            /**
-             * @description 目前金額 ≥ 目標金額
-             * @example false
-             */
-            achieved: boolean;
-            /** @description 由小到大，最後一站是目標金額 */
-            milestones: components["schemas"]["MilestoneDto"][];
-            /** @description 下一個還沒到的站；全部達成時是 null */
-            nextMilestone: components["schemas"]["NextMilestoneDto"] | null;
-            /**
-             * @description 財富自由年齡；fireAgeStatus 不是 ok 時是 null
-             * @example 51
-             */
-            fireAge: number | null;
-            /** @example ok */
-            fireAgeStatus: components["schemas"]["FireAgeStatus"];
-            fireAssumptions: components["schemas"]["FireAssumptionsDto"];
-            /**
-             * @description active 貸款的未償餘額合計，金額字串；> 0 時前端顯示「目前資產未扣除貸款 X 元」
-             * @example 0.00
-             */
-            activeLoanTotal: string;
-        };
-        GoalDto: {
-            /** @example 財富自由 */
-            name: string;
-            /**
-             * @description 財富自由後每月想花多少，金額字串（一定是整數元）
-             * @example 40000.00
-             */
-            monthlySpending: string;
-            /**
-             * @description 目標金額 ＝ 每月花費 × 300，金額字串，由後端計算
-             * @example 12000000.00
-             */
-            targetAmount: string;
-            /**
-             * @description 出生年，算財富自由年齡用；沒填時是 null
-             * @example 1990
-             */
-            birthYear: number | null;
-            /**
-             * @description 自估的每月儲蓄，金額字串；只有記帳不滿 3 個完整月時才用到。沒填時是 null
-             * @example 15000.00
-             */
-            estMonthlySaving: string | null;
-        };
-        UpdateGoalDto: {
-            /**
-             * @description 每月花費，整數 1,000–333,000；目標金額自動重算為 × 300
-             * @example 40000
-             */
-            monthlySpending?: number;
-            /**
-             * @description 出生年，1900 到台北的今年（今年的上限由 service 檢查，超過回 VALIDATION_FAILED，field: birthYear）；null 代表清空
-             * @example 1990
-             */
-            birthYear?: number | null;
-            /**
-             * @description 自估的每月儲蓄，金額字串，可以是 0 或負數（入不敷出）；null 代表清空
-             * @example 15000.00
-             */
-            estMonthlySaving?: string | null;
-        };
         /** @enum {string} */
         TransactionType: "income" | "expense" | "transfer";
         TransactionResponseDto: {
@@ -1532,6 +1426,255 @@ export interface components {
              * @example 午餐
              */
             note?: string | null;
+        };
+        CreateOnboardingDto: {
+            /**
+             * @description 財富自由後每月想花多少，整數 1,000–333,000
+             * @example 40000
+             */
+            monthlySpending: number;
+            /**
+             * @description 現在大概有多少存款，整數 0–100,000,000。> 0 時建立一般的銀行帳戶「現有存款」（不是估計帳戶，D-D-004）；省略、null 或 0 時不建立帳戶
+             * @example 800000
+             */
+            currentAssets?: number | null;
+        };
+        MilestoneDto: {
+            /**
+             * @description 第幾站，從 1 開始
+             * @example 1
+             */
+            index: number;
+            /**
+             * @description 這一站的金額，金額字串
+             * @example 100000.00
+             */
+            amount: string;
+            /** @example 緊急預備金 */
+            label: string;
+            /**
+             * @description 目前金額 ≥ 這一站
+             * @example true
+             */
+            reached: boolean;
+        };
+        NextMilestoneDto: {
+            /**
+             * @description 第幾站，從 1 開始
+             * @example 1
+             */
+            index: number;
+            /**
+             * @description 這一站的金額，金額字串
+             * @example 100000.00
+             */
+            amount: string;
+            /** @example 緊急預備金 */
+            label: string;
+            /**
+             * @description 目前金額 ≥ 這一站
+             * @example true
+             */
+            reached: boolean;
+            /**
+             * @description 再存多少就到這一站，金額字串，> 0
+             * @example 200000.00
+             */
+            remaining: string;
+        };
+        /** @enum {string} */
+        FireAgeStatus: "ok" | "achieved" | "need_birth_year" | "need_saving" | "unreachable" | "over_100";
+        /**
+         * @description ok：算得出來；achieved：已達成；need_saving：資料不足，請填每月收支自估；unreachable：以目前收支無法達成；over_50_years：以目前速度超過 50 年
+         * @enum {string}
+         */
+        FinishEstimateStatus: "ok" | "achieved" | "need_saving" | "unreachable" | "over_50_years";
+        FinishEstimateDto: {
+            /**
+             * @description ok：算得出來；achieved：已達成；need_saving：資料不足，請填每月收支自估；unreachable：以目前收支無法達成；over_50_years：以目前速度超過 50 年
+             * @example ok
+             */
+            status: components["schemas"]["FinishEstimateStatus"];
+            /**
+             * @description 還要幾個月 ＝（目標 − 目前）÷ 每月儲蓄，無條件進位；status 不是 ok 時是 null
+             * @example 300
+             */
+            monthsLeft: number | null;
+            /**
+             * @description 預計達成的月份（YYYY-MM）＝ 台北的本月 ＋ monthsLeft；status 不是 ok 時是 null
+             * @example 2051-11
+             */
+            finishMonth: string | null;
+            /**
+             * @description 推算用的每月儲蓄，金額字串，來源同 fireAssumptions.savingSource；沒有實際記帳也沒有自估值時是 null
+             * @example 15000.00
+             */
+            monthlySaving: string | null;
+        };
+        /**
+         * @description 年儲蓄的來源；annualSaving 是 null 時也是 null
+         * @enum {string}
+         */
+        SavingSource: "actual" | "estimate";
+        FireAssumptionsDto: {
+            /**
+             * @description 年支出 ＝ 每月花費 × 12，金額字串
+             * @example 480000.00
+             */
+            annualSpending: string;
+            /**
+             * @description 年儲蓄，金額字串；沒有實際記帳也沒有自估值時是 null
+             * @example 180000.00
+             */
+            annualSaving: string | null;
+            /**
+             * @description 年儲蓄的來源；annualSaving 是 null 時也是 null
+             * @example estimate
+             */
+            savingSource: components["schemas"]["SavingSource"] | null;
+            /**
+             * @description 現在資產 ＝ 帳戶合計（未扣除貸款），金額字串
+             * @example 800000.00
+             */
+            currentAssets: string;
+            /**
+             * @description 年齡 ＝ 台北的今年 − 出生年；沒有出生年時是 null
+             * @example 36
+             */
+            age: number | null;
+        };
+        /**
+         * @description ok：算得出來；no_cash_account：沒有現金、銀行帳戶；need_data：記帳不滿 3 個完整月；no_expense：平均每月支出是 0，無法計算
+         * @enum {string}
+         */
+        EmergencyFundStatus: "ok" | "no_cash_account" | "need_data" | "no_expense";
+        EmergencyFundDto: {
+            /**
+             * @description ok：算得出來；no_cash_account：沒有現金、銀行帳戶；need_data：記帳不滿 3 個完整月；no_expense：平均每月支出是 0，無法計算
+             * @example ok
+             */
+            status: components["schemas"]["EmergencyFundStatus"];
+            /**
+             * @description 可撐幾個月 ＝ availableCash ÷ monthlyExpense，小數一位（無條件捨去）；可用現金 ≤ 0 時 0；status 不是 ok 時是 null
+             * @example 4.8
+             */
+            months: number | null;
+            /**
+             * @description 可用現金（PRD 15.1）＝ 啟用中現金＋銀行帳戶的目前餘額，不含投資、信用卡，可為負，金額字串
+             * @example 240000.00
+             */
+            availableCash: string;
+            /**
+             * @description 平均每月支出，金額字串；有記帳的完整月不滿 3 個時是 null
+             * @example 50000.00
+             */
+            monthlyExpense: string | null;
+        };
+        TargetSuggestionDto: {
+            /**
+             * @description 實際平均每月支出，四捨五入到整數；和 PATCH /goal 的 monthlySpending 同一個格式，可以原樣送出
+             * @example 45000
+             */
+            monthlySpending: number;
+            /**
+             * @description 建議目標 ＝ monthlySpending × 300，金額字串
+             * @example 13500000.00
+             */
+            targetAmount: string;
+            /**
+             * @description 和目前目標的差距 ＝ 建議目標 − 目前目標；正數是建議調高，負數是建議調低，0 是不用調，金額字串
+             * @example 1500000.00
+             */
+            difference: string;
+        };
+        GoalProgressDto: {
+            /**
+             * @description 目標金額，金額字串
+             * @example 12000000.00
+             */
+            targetAmount: string;
+            /**
+             * @description 目前金額 ＝ 帳戶合計（PRD 15.1），可為負，金額字串
+             * @example 800000.00
+             */
+            currentAmount: string;
+            /**
+             * @description 還差多少 ＝ max(0, 目標 − 目前)，金額字串
+             * @example 11200000.00
+             */
+            remaining: string;
+            /**
+             * @description 達成百分比，小數一位；≤ 0 時 0，≥ 目標時 100
+             * @example 6.7
+             */
+            percent: number;
+            /**
+             * @description 目前金額 ≥ 目標金額
+             * @example false
+             */
+            achieved: boolean;
+            /** @description 由小到大，最後一站是目標金額 */
+            milestones: components["schemas"]["MilestoneDto"][];
+            /** @description 下一個還沒到的站；全部達成時是 null */
+            nextMilestone: components["schemas"]["NextMilestoneDto"] | null;
+            /**
+             * @description 財富自由年齡；fireAgeStatus 不是 ok 時是 null
+             * @example 51
+             */
+            fireAge: number | null;
+            /** @example ok */
+            fireAgeStatus: components["schemas"]["FireAgeStatus"];
+            finishEstimate: components["schemas"]["FinishEstimateDto"];
+            fireAssumptions: components["schemas"]["FireAssumptionsDto"];
+            emergencyFund: components["schemas"]["EmergencyFundDto"];
+            /** @description 依真實支出建議的目標；有記帳的完整月不滿 3 個、或平均每月支出四捨五入後不在 1,000–333,000（PATCH /goal 的範圍）時是 null（不顯示建議） */
+            targetSuggestion: components["schemas"]["TargetSuggestionDto"] | null;
+            /**
+             * @description active 貸款的未償餘額合計，金額字串；> 0 時前端顯示「目前資產未扣除貸款 X 元」
+             * @example 0.00
+             */
+            activeLoanTotal: string;
+        };
+        GoalDto: {
+            /** @example 財富自由 */
+            name: string;
+            /**
+             * @description 財富自由後每月想花多少，金額字串（一定是整數元）
+             * @example 40000.00
+             */
+            monthlySpending: string;
+            /**
+             * @description 目標金額 ＝ 每月花費 × 300，金額字串，由後端計算
+             * @example 12000000.00
+             */
+            targetAmount: string;
+            /**
+             * @description 出生年，算財富自由年齡用；沒填時是 null
+             * @example 1990
+             */
+            birthYear: number | null;
+            /**
+             * @description 自估的每月儲蓄，金額字串；只有記帳不滿 3 個完整月時才用到。沒填時是 null
+             * @example 15000.00
+             */
+            estMonthlySaving: string | null;
+        };
+        UpdateGoalDto: {
+            /**
+             * @description 每月花費，整數 1,000–333,000；目標金額自動重算為 × 300
+             * @example 40000
+             */
+            monthlySpending?: number;
+            /**
+             * @description 出生年，1900 到台北的今年（今年的上限由 service 檢查，超過回 VALIDATION_FAILED，field: birthYear）；null 代表清空
+             * @example 1990
+             */
+            birthYear?: number | null;
+            /**
+             * @description 自估的每月儲蓄，金額字串，可以是 0 或負數（入不敷出）；null 代表清空
+             * @example 15000.00
+             */
+            estMonthlySaving?: string | null;
         };
         DashboardBillBriefDto: {
             /**
@@ -1726,6 +1869,52 @@ export interface components {
              *     ]
              */
             unavailable: components["schemas"]["DashboardSection"][];
+        };
+        DashboardTrendMonthDto: {
+            /**
+             * @description 月份 YYYY-MM
+             * @example 2026-10
+             */
+            month: string;
+            /**
+             * @description 該月收入合計，金額字串；沒有交易是 "0.00"
+             * @example 52000.00
+             */
+            incomeTotal: string;
+            /**
+             * @description 該月支出合計，金額字串；不含轉帳、繳卡費
+             * @example 31850.00
+             */
+            expenseTotal: string;
+        };
+        DashboardTrendResponseDto: {
+            /** @description 由舊到新，固定 months 筆 */
+            items: components["schemas"]["DashboardTrendMonthDto"][];
+        };
+        /**
+         * @description 隱藏的區塊代碼，已去重、依固定順序排列（不代表畫面上的順序）；[] 代表全部顯示
+         * @enum {string}
+         */
+        DashboardBlock: "today-bills" | "cash-gap" | "monthly-summary" | "accounts-total" | "net-worth" | "upcoming-bills" | "loans" | "trend";
+        DashboardLayoutResponseDto: {
+            /**
+             * @description 隱藏的區塊代碼，已去重、依固定順序排列（不代表畫面上的順序）；[] 代表全部顯示
+             * @example [
+             *       "loans",
+             *       "trend"
+             *     ]
+             */
+            hiddenBlocks: components["schemas"]["DashboardBlock"][];
+        };
+        UpdateDashboardLayoutDto: {
+            /**
+             * @description 要隱藏的區塊代碼，整份取代；[] 代表全部顯示。順序不影響結果、重複的代碼會去重。報表區塊（monthly-summary、accounts-total、net-worth、upcoming-bills、loans、trend）全部隱藏時回 DASHBOARD_REPORT_REQUIRED
+             * @example [
+             *       "loans",
+             *       "trend"
+             *     ]
+             */
+            hiddenBlocks: components["schemas"]["DashboardBlock"][];
         };
     };
     responses: never;
@@ -2522,15 +2711,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
         };
     };
     Bills_unpay: {
@@ -2586,15 +2766,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
         };
     };
     Bills_stopRecurrence: {
@@ -2640,15 +2811,6 @@ export interface operations {
             };
             /** @description `BILL_NOT_FOUND`：找不到這張帳單 */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2842,15 +3004,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
         };
     };
     Accounts_update: {
@@ -2924,15 +3077,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
         };
     };
     Categories_findAll: {
@@ -2966,202 +3110,6 @@ export interface operations {
             };
             /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    Onboarding_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateOnboardingDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalProgressDto"];
-                };
-            };
-            /** @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `ONBOARDING_ALREADY_DONE`：已經完成問卷了 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    Goals_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalDto"];
-                };
-            };
-            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `ONBOARDING_REQUIRED`：請先完成問卷 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    Goals_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGoalDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalDto"];
-                };
-            };
-            /**
-             * @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位
-             *
-             *     `AMOUNT_INVALID`：金額格式不正確
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `ONBOARDING_REQUIRED`：請先完成問卷 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    Goals_progress: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalProgressDto"];
-                };
-            };
-            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `ONBOARDING_REQUIRED`：請先完成問卷 */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3379,15 +3327,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
         };
     };
     Transactions_update: {
@@ -3469,8 +3408,177 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description `NOT_IMPLEMENTED`：這個功能還在開發中 */
-            501: {
+        };
+    };
+    Onboarding_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOnboardingDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalProgressDto"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `ONBOARDING_ALREADY_DONE`：已經完成問卷了 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    Goals_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `ONBOARDING_REQUIRED`：請先完成問卷 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    Goals_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGoalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalDto"];
+                };
+            };
+            /**
+             * @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位
+             *
+             *     `AMOUNT_INVALID`：金額格式不正確
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `ONBOARDING_REQUIRED`：請先完成問卷 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    Goals_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalProgressDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `ONBOARDING_REQUIRED`：請先完成問卷 */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3501,6 +3609,119 @@ export interface operations {
                 };
             };
             /** @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    Dashboard_trend: {
+        parameters: {
+            query?: {
+                /** @description 最近幾個完整月（不含台北本月） */
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardTrendResponseDto"];
+                };
+            };
+            /** @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DashboardLayout_getLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponseDto"];
+                };
+            };
+            /** @description `AUTH_UNAUTHENTICATED`：請先登入 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DashboardLayout_updateLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDashboardLayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponseDto"];
+                };
+            };
+            /**
+             * @description `VALIDATION_FAILED`：輸入的資料有誤，請檢查標示的欄位
+             *
+             *     `DASHBOARD_REPORT_REQUIRED`：報表至少要留一個區塊
+             */
             400: {
                 headers: {
                     [name: string]: unknown;

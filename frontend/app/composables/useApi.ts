@@ -1,7 +1,8 @@
 import { ApiError, type ErrorDetail } from '~/lib/api-error'
 import { mockRequest } from '~/mock/client'
+import { USER_STATE_KEYS } from '~/composables/useAuth'
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 type Query = Record<string, string | number | boolean | null | undefined>
 
 /**
@@ -38,6 +39,7 @@ export function useApi() {
       if (err.statusCode === 401 && !path.startsWith('/auth/login')) {
         token.value = null
         me.value = null
+        clearNuxtState(USER_STATE_KEYS, { reset: true })
         if (route.path !== '/login') await nuxtApp.runWithContext(() => navigateTo('/login'))
       }
       throw err
@@ -47,6 +49,7 @@ export function useApi() {
   return {
     get: <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
     post: <T>(path: string, body?: unknown) => request<T>('POST', path, { body }),
+    put: <T>(path: string, body?: unknown) => request<T>('PUT', path, { body }),
     patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body }),
     del: <T = null>(path: string, query?: Query) => request<T>('DELETE', path, { query }),
   }

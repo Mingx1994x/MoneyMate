@@ -70,8 +70,8 @@
 
 | 代碼                         | HTTP     | 訊息                                           | 何時發生                                                                                                           | details.field                                                | 測試位置                        |
 | ---------------------------- | -------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------- |
-| `ACCOUNT_DEACTIVATE_BLOCKED` | 409      | 帳戶還有餘額或未來的交易，不能停用             | 停用條件不符（提議）                                                                                               | `isActive`                                                   | —                               |
-| `ACCOUNT_IN_USE`             | 409      | 這個帳戶已有交易或帳單，不能刪除，可以改成停用 | 刪除有交易或被帳單使用的帳戶                                                                                       | `[]`                                                         | —                               |
+| `ACCOUNT_DEACTIVATE_BLOCKED` | 409      | 帳戶還有餘額或未來的交易，不能停用             | 停用條件不符                                                                                                       | `isActive`                                                   | `test/accounts.e2e-spec.ts`     |
+| `ACCOUNT_IN_USE`             | 409      | 這個帳戶已有交易或帳單，不能刪除，可以改成停用 | 刪除有交易或被帳單使用的帳戶                                                                                       | `[]`                                                         | `test/accounts.e2e-spec.ts`     |
 | `ACCOUNT_INACTIVE`           | 409      | 這個帳戶已停用，請先重新啟用                   | 對停用帳戶新增、修改、刪除交易；修改停用帳戶（含初始餘額）；新增或修改帳單時指定停用帳戶；用停用帳戶繳費或取消繳費 | 寫入時是對應的帳戶欄位；DELETE、帳單的繳費與取消繳費是 `[]`  | `test/transactions.e2e-spec.ts` |
 | `ACCOUNT_NOT_FOUND`          | 404／400 | 找不到這個帳戶                                 | 路徑上是 404；body、query 引用不存在或他人的帳戶是 400                                                             | 404：`[]`；400：引用的 ID 欄位（`accountId`、`toAccountId`） | `test/accounts.e2e-spec.ts`     |
 | `OPENING_BALANCE_NEGATIVE`   | 400      | 非信用卡帳戶的初始餘額不可為負數               |                                                                                                                    | `openingBalance`                                             | `test/accounts.e2e-spec.ts`     |
@@ -87,10 +87,16 @@
 
 | 代碼                          | HTTP | 訊息                             | 何時發生                                                           | details.field | 測試位置                        |
 | ----------------------------- | ---- | -------------------------------- | ------------------------------------------------------------------ | ------------- | ------------------------------- |
-| `BILL_LINKED_TRANSACTION`     | 409  | 這筆交易由帳單產生，請到帳單修改 | 修改或刪除帳單產生的交易                                           | `[]`          | —                               |
+| `BILL_LINKED_TRANSACTION`     | 409  | 這筆交易由帳單產生，請到帳單修改 | 修改或刪除帳單產生的交易                                           | `[]`          | `test/transactions.e2e-spec.ts` |
 | `TRANSACTION_FIELDS_MISMATCH` | 400  | 這種交易類型不能帶這個欄位       | 轉帳帶了分類、收入或支出帶了轉入帳戶；缺少該類型必填的欄位（提議） | 不符合的欄位  | `test/transactions.e2e-spec.ts` |
 | `TRANSACTION_NOT_FOUND`       | 404  | 找不到這筆交易                   |                                                                    | `[]`          | `test/transactions.e2e-spec.ts` |
 | `TRANSFER_SAME_ACCOUNT`       | 400  | 不能轉帳給同一個帳戶             |                                                                    | `toAccountId` | `test/transactions.e2e-spec.ts` |
+
+## dashboard layout（E）
+
+| 代碼                        | HTTP | 訊息                 | 何時發生                                                                                                                        | details.field  | 測試位置                            |
+| --------------------------- | ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------- |
+| `DASHBOARD_REPORT_REQUIRED` | 400  | 報表至少要留一個區塊 | `PUT /dashboard/layout` 的 `hiddenBlocks` 去重後包含全部 6 個報表區塊（`monthly-summary`、`accounts-total`、`net-worth`、`upcoming-bills`、`loans`、`trend`，D-A-008） | `hiddenBlocks` | `test/dashboard-layout.e2e-spec.ts` |
 
 ## bills（E）
 

@@ -48,6 +48,7 @@ export interface Paginated<T> {
 
 // ---------- Goal ----------
 export type Goal = Schemas['GoalDto']
+export type UpdateGoalBody = Schemas['UpdateGoalDto']
 export type Milestone = Schemas['MilestoneDto']
 export type FireAgeStatus = Schemas['FireAgeStatus']
 export type GoalProgress = Schemas['GoalProgressDto']
@@ -57,6 +58,11 @@ export type BillBrief = Schemas['DashboardBillBriefDto']
 export type NextStep = Schemas['DashboardNextStepDto']
 export type DashboardSection = Schemas['DashboardSection']
 export type DashboardSummary = Schemas['DashboardSummaryResponseDto']
+export type DashboardBlock = Schemas['DashboardBlock']
+export type DashboardTrendMonth = Schemas['DashboardTrendMonthDto']
+export type DashboardTrend = Schemas['DashboardTrendResponseDto']
+export type DashboardLayout = Schemas['DashboardLayoutResponseDto']
+export type UpdateDashboardLayoutBody = Schemas['UpdateDashboardLayoutDto']
 
 // ---------- Errors ----------
 /** 後端的錯誤代碼（docs/error-codes.md）。前端自己的代碼（NETWORK_ERROR）不在這裡面 */
@@ -71,77 +77,19 @@ export interface ApiErrorBody {
   requestId: string
 }
 
-// ---------- Loans、Bills：暫時手寫 ----------
-// ⚠️ 後端的 loans、bills API 還是 501，頁面目前只能接假後端。
-//    #60（貸款頁）、#61（帳單頁）接上真的 API 時改用產生的型別，和後端不同的地方：
-//    - Loan.loanType 是 LoanType 列舉、interestRate 是 number
-//    - LoanPaymentPreview 是 { monthlyPayment, totalInterest, installments }
-//    - GET /bills 是分頁格式，Bill 多了 isOverdue
-export type LoanStatus = 'active' | 'closed'
+// ---------- Loans ----------
+export type LoanType = Schemas['LoanType']
+export type LoanStatus = Schemas['LoanStatus']
+export type Loan = Schemas['LoanResponseDto']
+export type CreateLoanBody = Schemas['CreateLoanDto']
+export type UpdateLoanBody = Schemas['UpdateLoanDto']
+export type LoanPaymentPreview = Schemas['LoanPaymentPreviewResponseDto']
 
-export interface Loan {
-  id: string
-  name: string
-  loanType: string
-  outstandingBalance: Money
-  monthlyPayment: Money
-  paymentDay: number
-  endDate: DateString
-  interestRate: string | null
-  status: LoanStatus
-  balanceUpdatedAt: string
-  note: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-export interface LoanBody {
-  name: string
-  loanType: string
-  outstandingBalance: Money
-  monthlyPayment?: Money | null
-  paymentDay: number
-  endDate: DateString
-  interestRate?: string | null
-  status: LoanStatus
-  note?: string | null
-}
-
-export interface LoanPaymentPreview {
-  periods: number
-  monthlyPayment: Money
-  lastPayment: Money
-  totalInterest: Money
-}
-
-export type Recurrence = 'none' | 'monthly' | 'yearly'
-export type BillStatus = 'pending' | 'paid'
-
-export interface Bill {
-  id: string
-  name: string
-  amount: Money
-  categoryId: string
-  accountId: string
-  dueDate: DateString
-  dueDay: number
-  dueMonth: number | null
-  seriesId: string
-  recurrence: Recurrence
-  status: BillStatus
-  paidAmount: Money | null
-  paidDate: DateString | null
-  note: string | null
-  createdAt: string
-  updatedAt: string
-}
-
-export interface BillBody {
-  name: string
-  amount: Money
-  categoryId: string
-  accountId: string
-  dueDate: DateString
-  recurrence: Recurrence
-  note?: string | null
-}
+// ---------- Bills ----------
+export type Recurrence = Schemas['Recurrence']
+export type BillStatus = Schemas['BillStatus']
+export type Bill = Schemas['BillResponseDto']
+export type CreateBillBody = Schemas['CreateBillDto']
+export type UpdateBillBody = Schemas['UpdateBillDto']
+export type PayBillResponse = Schemas['PayBillResponseDto']
+export type StopRecurrenceResponse = Schemas['StopRecurrenceResponseDto']

@@ -19,9 +19,9 @@ Nuxt 4（SPA，`ssr: false`）。初版由 B 依 **PRD v0.5.8** 做成，需求�
 |---|---|---|
 | 快速記帳：填金額 → 點分類就存好 | 右下角「＋」 | FR-09、AC-21 |
 | 繳卡費（銀行 → 信用卡轉帳，不算支出） | 帳戶頁信用卡「繳卡費」 | AC-08 |
-| 新增真實帳戶 → 詢問是否從估計值扣掉 | 帳戶頁「新增帳戶」 | §15.9、AC-18 |
+| 帳戶：新增、編輯、停用、刪除（有交易的只能停用） | 帳戶頁 | D-D-004 |
 | 帳單繳費 → 自動產生下一期；取消繳費；停止重複 | 帳單頁 | §16、AC-10～14 |
-| 貸款：輸入 1,000,000／3%／結清日 5 年後 → 自動算出 17,969、總利息 78,120 | 貸款頁「新增貸款」 | §15.8、AC-28 |
+| 貸款：輸入 1,000,000／3%，繳款日、結清日用預設值（每月 5 號、第 60 期的還款日）→ 自動算出 17,969、總利息 78,120 | 貸款頁「新增貸款」 | §15.8、AC-28、D-E-002 |
 | 預先記一筆下個月的收入 → 目前餘額不變 | 快速記帳 →「更多」改日期 | AC-19 |
 | Dashboard 一句下一步、14 天資金缺口 | 總覽 | §15.5 |
 
@@ -31,15 +31,17 @@ Nuxt 4（SPA，`ssr: false`）。初版由 B 依 **PRD v0.5.8** 做成，需求�
 
 | 頁面／區塊 | 主責 | 這個 repo 的狀態 |
 |---|---|---|
-| 登入、註冊 | B | ✅ 初版 |
-| 帳戶頁（含估計帳戶轉換） | B | ✅ 初版 |
-| 快速記帳＋交易表單（收入／支出／轉帳／繳卡費） | B | ✅ 初版 |
-| 帳單頁（繳費、取消繳費、停止重複） | B | ✅ 初版 |
-| 貸款頁（含月付自動計算） | B | ✅ 初版 |
-| Dashboard 報表區塊（收支、帳單、貸款） | B | ✅ 初版 |
-| 共用元件、API client | B | ✅ 初版（型別之後改用 Swagger 產生） |
-| Dashboard 第一屏、問卷、目標頁、共用版型 | A | 🟣 暫時版本 |
-| 交易列表頁 | C | 🟣 暫時版本 |
+| 登入、註冊 | B | ✅ 接上後端 |
+| 帳戶頁（編輯、停用、刪除；「從估計值扣除」11/15 會議先拿掉） | B | ✅ 接上後端 |
+| 快速記帳＋交易表單（收入／支出／轉帳／繳卡費） | B | ✅ 接上後端 |
+| 帳單頁（繳費、取消繳費、停止重複） | B | ✅ 接上後端 |
+| 貸款頁（含月付自動計算） | B | ✅ 接上後端 |
+| Dashboard 報表區塊（收支、帳單、貸款）、自選顯示區塊（#117） | B | ✅ 接上後端 |
+| Dashboard 月收支趨勢圖（Chart.js＋vue-chartjs，#114） | B | ✅ 接上後端 |
+| 共用元件、API client | B | ✅ 型別從 `backend/openapi.json` 產生 |
+| 問卷、目標頁（含調整目標） | A | ✅ 接上後端 |
+| Dashboard 第一屏、共用版型 | A | 🟣 暫時版本 |
+| 交易列表頁 | C | ✅ C 接手（篩選、分頁、編輯、刪除；停用帳戶的交易不能改刪） |
 
 ## 本機開發
 
@@ -58,8 +60,26 @@ npm run generate   # 產生靜態網站到 .output/public
 3. `npm run dev`，打開 `http://localhost:3000`
 
 - 後端的 `CORS_ORIGIN` 預設就是 `http://localhost:3000`，照 `backend/.env.example` 建 `.env` 就不用改。
-- ⚠️ 問卷 API（`POST /onboarding`）還沒完成，`.env.example` 先打開 `NUXT_PUBLIC_SKIP_ONBOARDING=true`，登入後不會被導去問卷頁。問卷 API 完成後移除這個開關。
 - 還沒實作的 API 會回 501，畫面會顯示「這個功能還在開發中」。
+
+## 端到端測試（Playwright）
+
+測試放在 `e2e/`，用 Chromium 對**本機**的前端＋後端跑，不跑測試機。CI 的 `playwright` job 會自己啟動前後端、跑同一組測試，沒通過就不能合併。
+
+1. 照「連本機後端開發」啟動後端與前端（`http://localhost:3000`）
+2. 第一次執行先安裝瀏覽器：`npx playwright install chromium`
+3. 在 `frontend/` 執行 `E2E_PASSWORD=<跟後端 seed:e2e 同一個> npm run test:e2e`
+
+- 用到 D 的固定帳號（`e2e-new`、`e2e-dashboard`、`e2e-goal`）的測試，要先在 `backend/` 執行 `npm run seed:e2e`；每個帳號的資料與畫面上應該出現的數字見 `docs/e2e-fixtures.md`。交易日期是 seed 當月的 1 號，跨月後要重新執行一次，不然本月收支會是 0。
+- 失敗時的截圖與 trace 在 `test-results/`，`npx playwright show-report` 可以看報告。
+- 本機的後端每個 IP 每分鐘註冊、登入各只接受 10 次，一分鐘內連跑好幾次會出現 429；要連跑就在 `backend/.env` 設 `AUTH_IP_LIMIT_PER_MINUTE=1000`（CI 也是這樣設）。
+
+寫測試的規則：
+
+- 會隨今天變的區塊（下次繳款日、14 天內到期）不要檢查，也不要在測試裡用 `new Date()` 算預期值。
+- D 的 3 個帳號只讀不改；要測新增、修改就註冊新帳號（`e2e-<時間>@moneymate.test`）。登入、註冊用 `e2e/helpers.ts` 的 `login()`、`registerNewUser()`。
+- 選擇器優先用 `getByRole`、`getByLabel`，不要依賴 CSS class。
+- CI 不重試（`retries: 0`）：只檢查穩定的內容，等待用 `expect(...).toBeVisible()` 這類會自動等的寫法，不寫固定秒數。
 
 ## 架構
 
@@ -99,7 +119,6 @@ npm run typecheck    # 頁面用到不存在或改名的欄位會報錯
 
 - 後端合併了新的 API（`openapi.json` 有變）之後，前端在下一個 PR 執行 `npm run api:types` 並 commit。
 - CI 會用 PR 裡的 `openapi.json` 重新產生型別再 typecheck：後端改名或刪掉前端還在用的欄位時 CI 失敗；進版控的型別檔過期只會出現警告。
-- 貸款、帳單的型別暫時手寫（後端還是 501），#60、#61 接 API 時改用產生的型別。
 
 ### 跟 PRD 對齊的重點
 
@@ -113,8 +132,8 @@ npm run typecheck    # 頁面用到不存在或改名的欄位會報錯
 
 | 項目 | 結論 |
 |---|---|
-| 不分頁的列表 | 一律包一層 `{ items: [...] }`（E 的統一規則）：`GET /accounts`、`/categories`、`/loans`、`/bills` |
-| 刪除帳戶時加回估計值 | `DELETE /accounts/:id?addBackToEstimate=true`；沒帶或 `false` 就不加回（C 確認） |
+| 不分頁的列表 | 一律包一層 `{ items: [...] }`（E 的統一規則）：`GET /accounts`、`/categories`、`/loans`（`/bills` 是分頁格式，跟 `/transactions` 一樣） |
+| 刪除帳戶時加回估計值 | 後端支援 `DELETE /accounts/:id?addBackToEstimate=true`；前端目前不帶（11/15 會議先拿掉「從估計值扣除」） |
 | 快速記帳「填好金額後點分類就直接存」 | OK（C 確認）；前端一律帶上次使用的 `accountId` 與 `transactionDate` |
 | 交易列表篩選參數 | `dateFrom`、`dateTo`、`transactionType`、`categoryId`、`accountId`、`page`、`pageSize` |
 
@@ -162,7 +181,6 @@ PRD 第二十九節第 4 項：W1–W5 前端部署在 Vercel。一個 Vercel �
    |---|---|---|
    | `NUXT_PUBLIC_API_MODE` | `http` | Production、Preview |
    | `NUXT_PUBLIC_API_BASE` | `https://moneymate-sclr.onrender.com/api/v1` | Production、Preview |
-   | `NUXT_PUBLIC_SKIP_ONBOARDING` | `true` | 只有 Preview。⚠️ 暫時的，問卷 API 完成後刪掉 |
 
 2. 改了環境變數要重新部署才會生效（Deployments → 最新一筆 → Redeploy）。最新一筆沒有改到 `frontend/` 的話，要取消勾選 Use project's Ignore Build Step，不然會被跳過
 3. Render 的 `CORS_ORIGIN` 要包含 `https://money-mate-tan-dev.vercel.app` 和 `https://money-mate-tan.vercel.app`（用逗號分隔，包含 `https://`）；漏掉哪個環境，那個環境呼叫 API 就會被瀏覽器擋掉

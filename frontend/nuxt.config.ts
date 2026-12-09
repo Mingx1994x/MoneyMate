@@ -21,9 +21,18 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cut' },
         { name: 'description', content: 'Money Mate：記帳＋理財＋懶人友善' },
-        { name: 'theme-color', content: '#0f766e' },
+        { name: 'theme-color', content: '#13402b' },
       ],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: `${process.env.NUXT_APP_BASE_URL ?? '/'}favicon.svg` }],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: `${process.env.NUXT_APP_BASE_URL ?? '/'}favicon.svg` },
+        // 像素風字型（main.css）：中文 Noto Sans TC、數字 Jersey 15、Logo Silkscreen
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Jersey+15&family=Noto+Sans+TC:wght@400;500;700;900&family=Silkscreen:wght@400;700&display=swap',
+        },
+      ],
     },
   },
 
@@ -34,9 +43,6 @@ export default defineNuxtConfig({
       apiMode: 'http',
       // 後端本機開發的 port 是 3001（backend/.env.example）；前端 nuxt dev 用 3000
       apiBase: 'http://localhost:3001/api/v1',
-      // ⚠️ 暫時的開關：問卷 API（POST /onboarding）還是 501，打開後登入保護不會把人導去問卷頁，
-      // 才能先測其他頁面。預設關閉，只在本機 .env 和 Vercel 的 Preview（測試機）打開；問卷 API 完成後連同 middleware 的判斷一起移除
-      skipOnboarding: false,
     },
   },
 

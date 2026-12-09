@@ -1,16 +1,25 @@
 import { Injectable, NotImplementedException } from '@nestjs/common';
-import { monthOf, type DateOnly } from '../../common/date-only.js';
+import {
+  addDays,
+  monthOf,
+  monthStart,
+  type DateOnly,
+  type MonthString,
+} from '../../common/date-only.js';
 import { toMoneyString } from '../../common/money.js';
 import { Prisma } from '../../prisma/index.js';
 import { BillsService, type BillAlertItem } from '../bills/index.js';
 import { FinanceCalcService } from '../finance/index.js';
+import { GoalsService } from '../goals/index.js';
 import { LoansService } from '../loans/index.js';
 import { DashboardSection } from './dto/dashboard-section.enum.js';
 import type {
   DashboardBillBriefDto,
+  DashboardGoalDto,
   DashboardLoansDto,
   DashboardSummaryResponseDto,
 } from './dto/dashboard-summary.dto.js';
+import type { DashboardTrendResponseDto } from './dto/dashboard-trend.dto.js';
 import { decideNextStep } from './next-step.js';
 
 /** 每個帳單清單在 Dashboard 最多顯示幾筆（PRD 17） */
@@ -22,7 +31,34 @@ export class DashboardService {
     private readonly finance: FinanceCalcService,
     private readonly loans: LoansService,
     private readonly bills: BillsService,
+    private readonly goals: GoalsService,
   ) {}
+
+  /**
+   * GET /dashboard/trend（D-A-005、US-14）：最近 months 個完整月（不含台北本月）的收入、支出合計，由舊到新。
+   * 數字來自 FinanceCalcService（與 summary 的本月收支同一套規則：不含轉帳、停用帳戶的交易也算）。
+   * 沒有交易的月也回傳 0，前端長條圖的月份才會連續。
+   */
+  async getTrend(
+    userId: string,
+    today: DateOnly,
+    months: number,
+  ): Promise<DashboardTrendResponseDto> {
+    const { from, to } = trendRange(today, months);
+    const rows = await this.finance.getMonthlyTotalsRange(
+      userId,
+      from,
+      to,
+      today,
+    );
+    return {
+      items: rows.map((r) => ({
+        month: r.month,
+        incomeTotal: toMoneyString(r.income),
+        expenseTotal: toMoneyString(r.expense),
+      })),
+    };
+  }
 
   /**
    * GET /dashboard/summary。數字一律來自 FinanceCalcService 與各模組的 service（PRD 15.1）。
@@ -67,18 +103,33 @@ export class DashboardService {
         )
       : null;
 
-    // ── 目標（D 的 getGoalProgress 在 W4 實作，接上前一律 unavailable）
-    unavailable.push(DashboardSection.goal);
+    // ── 目標（D 的 getGoalProgress）。三種結果要分開：
+    // 沒實作（undefined）→ unavailable；還沒完成問卷（null）→ goal 是 null、下一步是 onboarding；有目標 → 進度
+    const goalProgress = await whenImplemented(() =>
+      this.goals.getGoalProgress(userId, today),
+    );
+    const goalReady = goalProgress !== undefined;
+    if (!goalReady) unavailable.push(DashboardSection.goal);
 
-    // 一句下一步要同時有帳單與目標的資料；目標接上前一律 null（不給可能錯誤的建議）。
-    // W4 接上 D 的 getGoalProgress 後，把 goal 換成真的目標進度（沒有目標時是 null → onboarding）。
-    const goalReady = !unavailable.includes(DashboardSection.goal);
+    // 一句下一步要同時有帳單與目標的資料；任一個未完成時是 null（不給可能錯誤的建議）
     const nextStep =
       alerts && goalReady
         ? decideNextStep({
             overdueCount: alerts.overdueCount,
             fundingGap,
-            goal: null,
+            goal: goalProgress
+              ? {
+                  achieved: goalProgress.achieved,
+                  nextMilestone: goalProgress.nextMilestone
+                    ? {
+                        index: goalProgress.nextMilestone.index,
+                        remaining: new Prisma.Decimal(
+                          goalProgress.nextMilestone.remaining,
+                        ),
+                      }
+                    : null,
+                }
+              : null,
           })
         : null;
 
@@ -101,7 +152,7 @@ export class DashboardService {
         : null,
       fundingGap: fundingGap ? toMoneyString(fundingGap) : null,
       loans: loanSummary ? toLoansDto(loanSummary) : null,
-      goal: null,
+      goal: goalProgress ? toGoalDto(goalProgress) : null,
       nextStep: nextStep
         ? {
             type: nextStep.type,
@@ -167,6 +218,26 @@ function toBillBrief(b: BillAlertItem): DashboardBillBriefDto {
   };
 }
 
+/** D 的完整目標進度 → Dashboard 只要的摘要（里程碑列表、財富自由年齡在 GET /goal/progress） */
+function toGoalDto(
+  g: NonNullable<Awaited<ReturnType<GoalsService['getGoalProgress']>>>,
+): DashboardGoalDto {
+  return {
+    targetAmount: g.targetAmount,
+    currentAmount: g.currentAmount,
+    percent: g.percent,
+    achieved: g.achieved,
+    nextMilestone: g.nextMilestone
+      ? {
+          index: g.nextMilestone.index,
+          amount: g.nextMilestone.amount,
+          label: g.nextMilestone.label,
+          remaining: g.nextMilestone.remaining,
+        }
+      : null,
+  };
+}
+
 function toLoansDto(
   s: Awaited<ReturnType<LoansService['getLoanSummary']>>,
 ): DashboardLoansDto {
@@ -180,4 +251,26 @@ function toLoansDto(
       monthlyPayment: toMoneyString(p.monthlyPayment),
     })),
   };
+}
+
+/**
+ * 趨勢圖的月份範圍：最近 months 個完整月，不含 today 所在的月。
+ * 例：2026-11-20、6 → 2026-05～2026-10；2026-01-01、1 → 2025-12～2025-12。
+ */
+export function trendRange(
+  today: DateOnly,
+  months: number,
+): { from: MonthString; to: MonthString } {
+  if (!Number.isInteger(months) || months < 1) {
+    throw new Error('trendRange: 月數必須是正整數');
+  }
+  const to = previousMonth(monthOf(today));
+  let from = to;
+  for (let i = 1; i < months; i++) from = previousMonth(from);
+  return { from, to };
+}
+
+/** 上個月，例：2026-01 → 2025-12 */
+function previousMonth(m: MonthString): MonthString {
+  return monthOf(addDays(monthStart(m), -1));
 }
