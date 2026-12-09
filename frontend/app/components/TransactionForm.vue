@@ -319,7 +319,7 @@ const summaryText = computed(() => {
           :aria-pressed="form.categoryId === c.id"
           @click="pickCategory(c.id)"
         >
-          <PixelIcon :name="CATEGORY_ICON[c.code] ?? 'tag'" :size="18" />
+          <PixelIcon :name="CATEGORY_ICON[c.code ?? ''] ?? 'tag'" :size="18" />
           <span class="max-w-full truncate text-xs">{{ c.name }}</span>
         </button>
       </div>
