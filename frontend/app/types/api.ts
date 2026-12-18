@@ -27,6 +27,8 @@ export type UpdateAccountBody = Schemas['UpdateAccountDto']
 // ---------- Categories ----------
 export type CategoryType = Schemas['CategoryType']
 export type Category = Schemas['CategoryResponseDto']
+export type CreateCategoryBody = Schemas['CreateCategoryDto']
+export type UpdateCategoryBody = Schemas['UpdateCategoryDto']
 
 // ---------- Transactions ----------
 export type TransactionType = Schemas['TransactionType']

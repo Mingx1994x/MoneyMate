@@ -23,7 +23,10 @@ export class ParseIdPipe implements PipeTransform<string, string> {
   constructor(private readonly notFoundCode: CodeAllowing<404>) {}
 
   transform(value: string): string {
-    if (!isId(value)) throw new AppException(this.notFoundCode);
+    // 明確傳 404：CATEGORY_NOT_FOUND 這類預設 400、alsoAllowed 404 的代碼，在路徑上也要回 404
+    if (!isId(value)) {
+      throw new AppException(this.notFoundCode, { status: 404 });
+    }
     return value;
   }
 }

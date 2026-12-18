@@ -61,12 +61,12 @@
 | 欄位 | 型別 | 可為 null | null 代表 | 說明 |
 |---|---|---|---|---|
 | `id` | uuid | 否 | — | |
-| `user_id` | uuid → users | 是 | **系統分類**，所有人共用 | P0 只有系統分類；有值 = 使用者自訂（P1 以後） |
-| `code` | text, unique | 否 | — | seed 用它新增或更新；**前端用它顯示圖示**。P1 開放自訂分類時，要改成 `(user_id, code)` 不重複 |
-| `name` | text | 否 | — | 顯示名稱 |
+| `user_id` | uuid → users | 是 | **系統分類**，所有人共用 | 有值 = 使用者的自訂分類（P1，PRD 15.13） |
+| `code` | text | 是 | **自訂分類** | 只有系統分類填寫（CHECK），系統分類之間不重複（部分唯一索引）；seed 用它新增或更新，**前端用它顯示圖示** |
+| `name` | text | 否 | — | 顯示名稱；自訂分類去除前後空白後 1–30 字，不能跟同類型、啟用中的系統分類或自己的分類同名 |
 | `type` | enum `category_type` | 否 | — | `income` 收入、`expense` 支出 |
-| `sort_order` | int | 否 | — | 下拉選單順序；「其他」排最後 |
-| `is_active` | boolean | 否 | — | 預設 `true` |
+| `sort_order` | int | 否 | — | 下拉選單順序；「其他」是 99 排最後；自訂分類固定 50（排在系統分類之後、「其他」之前，彼此依名稱排） |
+| `is_active` | boolean | 否 | — | 預設 `true`。停用的分類不出現在選單，歷史交易與帳單保留；自訂分類被交易或帳單用過就不能刪除，只能停用 |
 
 ### 系統分類（seed 會建立，code 與前端 `labels.ts` 一致）
 
@@ -180,7 +180,7 @@
 
 ## 手動加在 migration 的規則
 
-Prisma 寫不出來，已手動加在第一份 migration（`backend/prisma/migrations/20261027034404_init/migration.sql` 最下面）。之後要改這些規則，要另外手寫一份新的 migration，並同步更新這張表：
+Prisma 寫不出來，已手動加在第一份 migration（`backend/prisma/migrations/20261027034404_init/migration.sql` 最下面）；categories 的規則加在 `20261129000000_custom_categories`（P1 自訂分類）。之後要改這些規則，要另外手寫一份新的 migration，並同步更新這張表：
 
 | 資料表 | 規則 |
 |---|---|
@@ -190,6 +190,9 @@ Prisma 寫不出來，已手動加在第一份 migration（`backend/prisma/migra
 | accounts | CHECK：估計帳戶（`is_estimate = true`）的類型必須是 `bank` |
 | accounts | CHECK：`deducted_from_estimate` 是 null 或 > 0（**沒扣就存 null，不存 0**） |
 | accounts | 部分唯一索引：每位使用者最多 1 個 `is_estimate = true` |
+| categories | CHECK：系統分類（`user_id` 是 null）一定有 `code`，自訂分類一定沒有 |
+| categories | 部分唯一索引：系統分類的 `code` 不重複（`categories_system_code_key`，seed 用 `ON CONFLICT (code) WHERE user_id IS NULL`） |
+| categories | 部分唯一索引：同一位使用者、同類型的**啟用中**自訂分類不重名（`categories_user_active_name_key`，撞到回 409 `CATEGORY_NAME_TAKEN`）；停用的不算。跟系統分類同名由 categories service 檢查 |
 | transactions | CHECK：`amount` > 0 |
 | transactions | CHECK：轉帳要有 `to_account_id`、沒有 `category_id`、兩個帳戶不同；收入／支出要有 `category_id`、沒有 `to_account_id` |
 | loans | CHECK：`outstanding_balance` ≥ 0、`monthly_payment` > 0、`payment_day` 在 1–31、`interest_rate` 是 null 或在 0–100 |

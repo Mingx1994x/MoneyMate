@@ -66,7 +66,20 @@ export const ERROR_CODES = {
   },
 
   // ── categories（C）
-  CATEGORY_NOT_FOUND: { status: 400, message: '找不到這個分類' },
+  CATEGORY_IN_USE: {
+    status: 409,
+    message: '這個分類已有交易或帳單，不能刪除，可以改成停用',
+  },
+  CATEGORY_LIMIT_REACHED: {
+    status: 409,
+    message: '自訂分類已達上限（每種類型 10 個）',
+  },
+  CATEGORY_NAME_TAKEN: { status: 409, message: '已經有同名的分類' },
+  CATEGORY_NOT_FOUND: {
+    status: 400,
+    alsoAllowed: [404],
+    message: '找不到這個分類',
+  },
   CATEGORY_TYPE_MISMATCH: { status: 400, message: '分類的類型不符' },
 
   // ── transactions（C）

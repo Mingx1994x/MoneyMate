@@ -55,12 +55,13 @@ describe('分類 API（e2e）', () => {
     ]);
   });
 
-  it('回應欄位：id、code、name、type、sortOrder，不含 userId、isActive', async () => {
+  it('回應欄位：id、code、name、type、sortOrder、isActive，不含 userId', async () => {
     const res = await list('?type=income').expect(200);
     const { items } = res.body as { items: Record<string, unknown>[] };
     expect(Object.keys(items[0] ?? {}).sort()).toEqual([
       'code',
       'id',
+      'isActive',
       'name',
       'sortOrder',
       'type',
@@ -84,13 +85,60 @@ describe('分類 API（e2e）', () => {
     expect(codes(res.body)).not.toContain('insurance');
   });
 
-  it('看不到別人的自訂分類', async () => {
-    const otherId = await createUser(prisma, 'c-other@example.com');
-    await createCategory(prisma, 'other_users_pet', expense, {
-      userId: otherId,
+  it('includeInactive=true：一併列出停用的分類（isActive 是 false）', async () => {
+    await createCategory(prisma, 'insurance', expense, {
+      sortOrder: 3,
+      isActive: false,
     });
-    const res = await list().expect(200);
-    expect(codes(res.body)).not.toContain('other_users_pet');
+    const res = await list('?type=expense&includeInactive=true').expect(200);
+    expect(codes(res.body)).toEqual([
+      'food',
+      'transport',
+      'insurance',
+      'other_expense',
+    ]);
+    const { items } = res.body as {
+      items: { code: string; isActive: boolean }[];
+    };
+    expect(items.find((c) => c.code === 'insurance')?.isActive).toBe(false);
+    expect(items.find((c) => c.code === 'food')?.isActive).toBe(true);
+  });
+
+  it('includeInactive=false 和沒帶一樣', async () => {
+    await createCategory(prisma, 'insurance', expense, {
+      sortOrder: 3,
+      isActive: false,
+    });
+    const res = await list('?includeInactive=false').expect(200);
+    expect(codes(res.body)).not.toContain('insurance');
+  });
+
+  it.each(['yes', '1', ''])(
+    '?includeInactive=%j 不合法：400 VALIDATION_FAILED',
+    async (value) => {
+      const res = await list(`?includeInactive=${value}`).expect(400);
+      expect(res.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+    },
+  );
+
+  it('看得到自己的自訂分類（code 是 null），看不到別人的', async () => {
+    const otherId = await createUser(prisma, 'c-other@example.com');
+    await createCategory(prisma, '別人的寵物', expense, { userId: otherId });
+    await createCategory(prisma, '我的寵物', expense, {
+      userId,
+      sortOrder: 50,
+    });
+    const res = await list('?type=expense').expect(200);
+    const { items } = res.body as {
+      items: { code: string | null; name: string }[];
+    };
+    expect(items.map((c) => c.name)).toEqual([
+      'food',
+      'transport',
+      '我的寵物',
+      'other_expense',
+    ]);
+    expect(items[2].code).toBeNull();
   });
 
   it('沒有任何分類：items 是空陣列', async () => {

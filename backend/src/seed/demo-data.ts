@@ -137,13 +137,14 @@ export async function seedDemo(
   });
 
   // ── 交易：最近 12 個完整月＋本月到今天
+  // 系統分類一定有 code（CHECK categories_code_only_system）；寫成 flatMap 讓型別收窄成 string
   const categories = Object.fromEntries(
     (
       await prisma.category.findMany({
         where: { userId: null },
         select: { code: true, id: true },
       })
-    ).map((c) => [c.code, c.id]),
+    ).flatMap((c) => (c.code === null ? [] : [[c.code, c.id] as const])),
   );
   const transactions = app.get(TransactionsService);
   let count = 0;

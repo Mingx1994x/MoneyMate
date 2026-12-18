@@ -1,6 +1,7 @@
 import { AppException } from './app.exception.js';
 import {
   ACCOUNT_IN_USE_FKEYS,
+  CATEGORY_IN_USE_FKEYS,
   DB_CONSTRAINT_CODES,
 } from './db-constraint-codes.js';
 import { databaseException } from './database-exception.js';
@@ -62,6 +63,32 @@ describe('databaseException', () => {
     for (const name of ACCOUNT_IN_USE_FKEYS) {
       expect(keys.has(name)).toBe(false);
     }
+  });
+
+  it('分類外鍵不在對照表裡（寫入不存在的分類也會撞到）', () => {
+    const keys = new Set(Object.keys(DB_CONSTRAINT_CODES));
+    for (const name of CATEGORY_IN_USE_FKEYS) {
+      expect(keys.has(name)).toBe(false);
+    }
+  });
+
+  it('自訂分類重名（同時送出）轉成 CATEGORY_NAME_TAKEN（409，field: name）', () => {
+    const exception = databaseException(
+      prismaError({
+        code: 'P2002',
+        index: 'categories_user_active_name_key',
+        kind: 'UniqueConstraintViolation',
+      }),
+    );
+    expect(exception?.code).toBe('CATEGORY_NAME_TAKEN');
+    expect(exception?.getStatus()).toBe(409);
+    expect(exception?.opts.details).toEqual([
+      {
+        field: 'name',
+        code: 'CATEGORY_NAME_TAKEN',
+        message: ERROR_CODES.CATEGORY_NAME_TAKEN.message,
+      },
+    ]);
   });
 
   it('重複 Email 轉成 AUTH_EMAIL_TAKEN，details 的訊息來自代碼表', () => {

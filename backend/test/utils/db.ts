@@ -31,7 +31,10 @@ export async function seedCategories(
     where: { userId: null },
     select: { code: true, id: true },
   });
-  return Object.fromEntries(rows.map((r) => [r.code, r.id]));
+  // 系統分類一定有 code（CHECK）；寫成 flatMap 讓型別收窄成 string
+  return Object.fromEntries(
+    rows.flatMap((r) => (r.code === null ? [] : [[r.code, r.id] as const])),
+  );
 }
 
 /** 直接在資料庫建一個使用者（不走註冊 API），回傳 id；搭配 bearer(app, id) 取得 token */
@@ -46,7 +49,10 @@ export async function createUser(
   return user.id;
 }
 
-/** 建一個分類，回傳 id。預設是系統分類（userId 是 null）、sortOrder 1、啟用中；code 必須唯一 */
+/**
+ * 建一個分類，回傳 id。預設是系統分類（userId 是 null）、sortOrder 1、啟用中；系統分類的 code 必須唯一。
+ * 帶 userId 時是自訂分類：code 存 null，第二個參數只當名稱（同一個使用者、同類型的啟用中分類不能重名）。
+ */
 export async function createCategory(
   prisma: PrismaService,
   code: string,
@@ -55,7 +61,8 @@ export async function createCategory(
 ): Promise<string> {
   const c = await prisma.category.create({
     data: {
-      code,
+      // 自訂分類（帶 userId）沒有 code（CHECK categories_code_only_system），code 參數只當名稱
+      code: opts.userId ? null : code,
       name: code,
       type,
       sortOrder: opts.sortOrder ?? 1,

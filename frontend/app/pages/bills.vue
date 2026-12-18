@@ -8,7 +8,7 @@ import { errorText, fieldErrors } from '~/lib/api-error'
 import { diffDays, formatDate, relativeDue, todayTaipei } from '~/lib/date'
 import { formatMoney, normalizeAmount, validateAmount } from '~/lib/money'
 import type { Bill, Paginated, PayBillResponse, StopRecurrenceResponse } from '~/types/api'
-import { CATEGORY_ICON, RECURRENCE_LABEL } from '~/utils/labels'
+import { RECURRENCE_LABEL, categoryIcon } from '~/utils/labels'
 
 const api = useApi()
 const toast = useToast()
@@ -52,7 +52,7 @@ const visible = computed(() =>
 )
 /** 同系列還有「會重複的待繳帳單」才顯示停止重複 */
 const seriesRecurring = computed(() => new Set(all.value.filter((b) => b.status === 'pending' && b.recurrence !== 'none').map((b) => b.seriesId)))
-const categoryCode = (id: string) => (categories.data.value ?? []).find((c) => c.id === id)?.code ?? ''
+const categoryOf = (id: string) => (categories.data.value ?? []).find((c) => c.id === id)
 
 function statusBadge(b: Bill): { tone: 'green' | 'red' | 'amber' | 'gray'; text: string } {
   if (b.status === 'paid') return { tone: 'green', text: '已繳' }
@@ -214,7 +214,7 @@ const pendingOfStopping = computed(() =>
         <ul class="divide-y-2 divide-dashed divide-dash px-1">
           <li v-for="b in visible" :key="b.id" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:flex-nowrap">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-forest-deep bg-coin-soft text-forest-deep">
-              <PixelIcon :name="CATEGORY_ICON[categoryCode(b.categoryId)] ?? 'receipt'" :size="27" accent="#b9861f" />
+              <PixelIcon :name="categoryIcon(categoryOf(b.categoryId), 'receipt')" :size="27" accent="#b9861f" />
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">

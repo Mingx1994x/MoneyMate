@@ -32,6 +32,17 @@ describe('ParseIdPipe', () => {
     expect((thrown as AppException).code).toBe('LOAN_NOT_FOUND');
     expect((thrown as AppException).getStatus()).toBe(404);
   });
+
+  it('預設 400、alsoAllowed 404 的代碼（CATEGORY_NOT_FOUND）在路徑上也是 404', () => {
+    let thrown: unknown;
+    try {
+      new ParseIdPipe('CATEGORY_NOT_FOUND').transform('not-a-uuid');
+    } catch (error) {
+      thrown = error;
+    }
+    expect((thrown as AppException).code).toBe('CATEGORY_NOT_FOUND');
+    expect((thrown as AppException).getStatus()).toBe(404);
+  });
 });
 
 class Dto {
